@@ -1,0 +1,1338 @@
+{% extends 'enseignantpage/base_enseignant.html' %}
+{% load theme_extras %}
+{% load emploi_extras %}
+{% load static %}
+
+{% block title %}Emplois du Temps par Salle - Enseignant{% endblock %}
+
+{% block extra_css %}
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Variables CSS pour la cohérence des couleurs */
+:root {
+    --primary-gradient: linear-gradient(180deg, #0a1f35 0%, #154169 50%, #0f2d4a 100%);
+    --primary-color: #154169;
+    --primary-dark: #0a1f35;
+    --accent-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --light-bg: #f8f9fc;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.05);
+    }
+}
+
+/* Page container */
+.page-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 1rem 0;
+}
+
+/* Page heading amélioré */
+.page-heading {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.page-heading::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1 )"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.page-heading h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 1;
+}
+
+/* Messages d'alerte améliorés */
+.alert-enhanced {
+    border: none;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 0.5rem 0;
+    box-shadow: var(--shadow-light);
+    animation: slideInLeft 0.6s ease-out;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left: 4px solid var(--accent-color);
+}
+
+/* Cards statistiques améliorées */
+.stats-card {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+    border: none;
+}
+
+.stats-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-heavy);
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--primary-gradient);
+}
+
+.stats-card.primary::before {
+    background: var(--primary-gradient);
+}
+
+.stats-card.success::before {
+    background: linear-gradient(90deg, #28a745, #20c997);
+}
+
+.stats-card .card-icon {
+    font-size: 2rem;
+    opacity: 0.8;
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover .card-icon {
+    transform: scale(1.1);
+    animation: pulse 1s infinite;
+}
+
+.stats-number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0.3rem 0;
+}
+
+.stats-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+/* Container principal amélioré */
+.main-container {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: var(--shadow-medium);
+    margin-top: 1.5rem;
+    animation: fadeInUp 1s ease-out;
+    position: relative;
+}
+
+.main-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--primary-gradient);
+    border-radius: 20px 20px 0 0;
+}
+
+/* En-tête de section */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #f1f3f4;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+/* Boutons améliorés */
+.btn-enhanced {
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+    border: none;
+    position: relative;
+    overflow: hidden;
+    font-size: 0.85rem;
+}
+
+.btn-enhanced::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-enhanced:hover::before {
+    left: 100%;
+}
+
+.btn-primary-enhanced {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 4px 15px rgba(21, 65, 105, 0.3);
+}
+
+.btn-primary-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(21, 65, 105, 0.4);
+}
+
+.btn-success-enhanced {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+.btn-blue-gradient-light {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+}
+
+.btn-blue-gradient-light:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+    color: white;
+}
+
+/* Formulaire de recherche amélioré */
+.search-container {
+    background: #f8f9fc;
+    border-radius: 10px;
+    padding: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.search-input {
+    border: none;
+    background: white;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    flex: 1;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    min-width: 0;
+}
+
+.search-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(21, 65, 105, 0.2);
+    transform: scale(1.02);
+}
+
+/* Conteneur responsive pour le tableau */
+.table-responsive-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 1.5rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow-light);
+}
+
+/* Tableau amélioré */
+.table-enhanced {
+    border: none;
+    width: 100%;
+    min-width: 800px;
+    margin-bottom: 0;
+}
+
+/* En-tête du tableau avec dégradé */
+.table-enhanced thead th {
+    background: var(--primary-gradient) !important;
+    color: white !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem 0.75rem;
+    border: none;
+    position: relative;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.table-enhanced thead th::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.table-enhanced tbody tr {
+    transition: all 0.3s ease;
+    border: none;
+    background: white;
+}
+
+.table-enhanced tbody tr:hover {
+    background: linear-gradient(135deg, #f8f9fc 0%, #e9ecef 100%);
+    transform: scale(1.01);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.table-enhanced tbody td {
+    padding: 1rem 0.75rem;
+    border: none;
+    border-bottom: 1px solid #f1f3f4;
+    vertical-align: middle;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+/* Styles pour la pagination */
+.pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: #f8f9fc;
+    border-radius: 10px;
+    box-shadow: var(--shadow-light);
+}
+
+.pagination-info {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.pagination-btn {
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.pagination-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(21, 65, 105, 0.3);
+}
+
+.pagination-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.page-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 1rem;
+}
+
+.page-input {
+    width: 60px;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.page-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(21, 65, 105, 0.1);
+}
+
+/* Indicateur de chargement */
+.loading-indicator {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 0.5rem;
+}
+/* Style pour l'icône d'indisponibilité */
+.indisponibilite-icon {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    color: #dc3545;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.3s ease;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.indisponibilite-icon:hover {
+    background: #dc3545;
+    color: white;
+    transform: scale(1.1);
+}
+
+.cours-info {
+    position: relative;
+    padding-top: 10px;
+    min-height: 60px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Styles pour l'affichage de toutes les périodes */
+.all-periods-section {
+    display: none;
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+}
+
+.period-header {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.period-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .page-heading h3 {
+        font-size: 1.5rem;
+    }
+    
+    .main-container {
+        padding: 1rem;
+        margin: 0.5rem;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+    }
+    
+    .search-container {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .table-enhanced {
+        font-size: 0.8rem;
+        min-width: 400px;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td {
+        padding: 0.5rem 0.4rem;
+        font-size: 0.75rem;
+    }
+    
+    .stats-card {
+        margin-bottom: 0.75rem;
+        padding: 1rem;
+    }
+    
+    .stats-number {
+        font-size: 1.5rem;
+    }
+    
+    .stats-label {
+        font-size: 0.75rem;
+    }
+    
+    .pagination-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .pagination-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .period-header {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-container {
+        padding: 0.5rem 0;
+    }
+    
+    .page-heading {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .page-heading h3 {
+        font-size: 1.3rem;
+    }
+    
+    .main-container {
+        padding: 0.75rem;
+        margin: 0.25rem;
+    }
+    
+    .table-enhanced {
+        min-width: 350px;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td {
+        padding: 0.4rem 0.3rem;
+        font-size: 0.7rem;
+    }
+    
+    .btn-enhanced {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+    }
+    
+    .search-container {
+        padding: 0.5rem;
+        gap: 0.4rem;
+    }
+    
+    .search-input {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8rem;
+    }
+    
+    .pagination-controls {
+        gap: 0.3rem;
+    }
+    
+    .pagination-btn {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.75rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid page-container">
+    <!-- Header Section -->
+    <div class="p-3 mb-4 bg-white rounded shadow d-flex justify-content-between align-items-center">
+        <h1 class="mb-0 h3 text-dark fw-bold">
+            <i class="fas fa-door-open me-2" style="color: var(--accent-color);"></i>
+            Mes Emplois du Temps par Salle
+        </h1>
+        <div>
+            <span class="badge bg-info me-2">
+                <i class="fas fa-user-tie me-1"></i>
+                {{ user.get_full_name }}
+            </span>
+            <a  class="btn btn-blue-gradient-light btn-enhanced" data-bs-toggle="modal" data-bs-target="#exportPdfModal">
+                <i class="fas fa-file-pdf export-icon me-1"></i>
+                Exporter PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Messages Django -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                <i class="fas fa-info-circle me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Filtre par salle -->
+    <div class="mb-4 row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="text-white card-header bg-primary">
+                    <i class="fas fa-filter me-2"></i>Filtrer par Salle
+                </div>
+                <div class="card-body">
+                    <form method="get" class="d-flex">
+                        <select name="salle_id" class="form-select me-2">
+                            <option value="">Toutes mes salles</option>
+                            {% for salle_option in all_salles %}
+                                <option value="{{ salle_option.id }}" 
+                                        {% if selected_salle_id == salle_option.id %}selected{% endif %}>
+                                    {{ salle_option.nom }}
+                                    {% if salle_option.campus %} - {{ salle_option.campus.nom }}{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-1"></i>Filtrer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="mb-4 row">
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="stats-card primary">
+                <div class="row no-gutters align-items-center">
+                    <div class="mr-2 col">
+                        <div class="stats-label text-primary">Total Salles</div>
+                        <div class="stats-number">{{ total_salles }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-door-open card-icon text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="stats-card success">
+                <div class="row no-gutters align-items-center">
+                    <div class="mr-2 col">
+                        <div class="stats-label text-success">Salles Occupées</div>
+                        <div class="stats-number">{{ salles_occupees }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar-check card-icon text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="stats-card primary">
+                <div class="row no-gutters align-items-center">
+                    <div class="mr-2 col">
+                        <div class="stats-label text-primary">Total Emplois</div>
+                        <div class="stats-number">{{ total_emplois }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar-alt card-icon text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="stats-card success">
+                <div class="row no-gutters align-items-center">
+                    <div class="mr-2 col">
+                        <div class="stats-label text-success">Mes Cours</div>
+                        <div class="stats-number">{{ emplois_enseignant }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-chalkboard-teacher card-icon text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emplois du temps par salle -->
+    <div class="row">
+        <div class="col-12">
+            {% if salles %}
+                {% for salle in salles %}
+                    <div class="mb-5 shadow-lg card">
+                        <div class="text-white card-header d-flex justify-content-between align-items-center" style="background: var(--primary-gradient);">
+                            <h6 class="mb-0 fw-bold">
+                                <i class="fas fa-door-open me-2"></i>
+                                Salle : {{ salle.nom }}
+                                {% if salle.campus %}
+                                    (Campus: {{ salle.campus.nom }})
+                                {% endif %}
+                            </h6>
+                            <div>
+                                {% if salle.emplois_par_periode and salle.emplois_par_periode|length > 1 %}
+                                <button class="btn btn-sm btn-light view-all-periods-btn" data-salle-id="{{ salle.id }}">
+                                    <i class="fas fa-eye me-1"></i> Voir toutes les périodes
+                                </button>
+                                {% endif %}
+                                <button class="btn btn-sm btn-info ms-2 view-salle-btn" data-salle-id="{{ salle.id }}">
+                                    <i class="fas fa-list me-1"></i> Voir
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body" id="salle-{{ salle.id }}">
+                            {% if not salle.emplois_par_periode %}
+                                <div class="no-emploi">
+                                    <i class="mb-3 fas fa-calendar-times fa-3x text-muted"></i>
+                                    <p class="mb-0 text-muted">Aucun de vos cours n'est programmé dans cette salle.</p>
+                                </div>
+                            {% else %}
+                                <!-- Section pour la période la plus récente (affichée par défaut) -->
+                                {% with salle.first_periode as first_periode %}
+                                {% if first_periode %}
+                                <div class="mb-4">
+                                    <h6 class="mb-3 text-center fw-bold" style="color: var(--primary-color);">
+                                        <i class="fas fa-clock me-2"></i>
+                                        Planning : {{ first_periode.0 }}
+                                    </h6>
+
+                                    <div class="table-responsive">
+                                        <table class="table text-center align-middle shadow-sm table-bordered edt-table">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th><i class="fas fa-clock me-1"></i>Horaires</th>
+                                                    {% for jour_nom in jours_noms %}
+                                                        <th><i class="fas fa-calendar-day me-1"></i>{{ jour_nom }}</th>
+                                                    {% endfor %}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for row in first_periode.1.table %}
+                                                <tr>
+                                                    <th class="fw-bold text-primary">{{ row.horaire }}</th>
+                                                    {% for emploi in row.jours %}
+                                                        <td class="p-1 edt-cell">
+                                                            {% if emploi %}
+                                                                <div class="cours-info cours-default position-relative">
+                                                                    <!-- Icône d'indisponibilité -->
+                                                                    <span class="indisponibilite-icon" 
+                                                                           data-bs-toggle="modal" 
+                                                                           data-bs-target="#indisponibiliteModal"
+                                                                           data-enseignement-id="{{ emploi.enseignement.id }}"
+                                                                           data-enseignement-nom="{{ emploi.enseignement.get_ues_display }}"
+                                                                           data-horaire="{{ row.horaire }}"
+                                                                           data-jour-semaine="{{ jours_noms|get_list_item:forloop.parentloop.counter0 }}"
+                                                                           data-date-cours="{{ emploi.date_debut|date:'d/m/Y' }}"
+                                                                           data-salle-nom="{{ salle.nom }}"
+                                                                           data-salle-id="{{ salle.id }}"
+                                                                           title="Signaler une indisponibilité">
+                                                                        <i class="fas fa-calendar-times"></i>
+                                                                    </span>
+                                                                    
+                                                                    <div>
+                                                                        <i class="fas fa-chalkboard-teacher me-1"></i>
+                                                                        <div class="mb-1 fw-bold text-dark">
+                                                                            {{ emploi.enseignement.get_ues_display|truncatechars:30 }}
+                                                                        </div>
+                                                                        
+                                                                        <div class="mb-1 text-muted" style="font-size: 0.75rem;">
+                                                                            {% for enseignant in emploi.enseignement.enseignant_responsable.all %}
+                                                                                <i class="fas fa-user-tie me-1"></i>
+                                                                                {{ enseignant.get_full_name|truncatechars:20 }}
+                                                                                {% if not forloop.last %}<br>{% endif %}
+                                                                            {% endfor %}
+                                                                        </div>
+                                                                        
+                                                                        {% if emploi.enseignement.type_enseignement %}
+                                                                            <span class="badge badge-filiere bg-secondary">
+                                                                                {{ emploi.enseignement.type_enseignement }}
+                                                                            </span>
+                                                                        {% endif %}
+                                                                    </div>
+                                                                </div>
+                                                            {% endif %}
+                                                        </td>
+                                                    {% endfor %}
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% endwith %}
+
+                                <!-- Section pour toutes les périodes (cachée par défaut) -->
+                                {% if salle.emplois_par_periode|length > 1 %}
+                                <div class="all-periods-section" id="all-periods-{{ salle.id }}" style="display: none;">
+                                    {% for periode, data in salle.emplois_par_periode.items %}
+                                        {% if periode != salle.first_periode.0 %}
+                                        <div class="mb-4 period-item">
+                                            <div class="period-header">
+                                                <span class="period-title">
+                                                    <i class="fas fa-calendar me-2"></i>
+                                                    Période : {{ periode }}
+                                                </span>
+                                                <span class="badge bg-info">
+                                                    {{ data.table|length }} créneau(x)
+                                                </span>
+                                            </div>
+
+                                            <div class="table-responsive">
+                                                <table class="table text-center align-middle shadow-sm table-bordered edt-table">
+                                                    <thead class="table-dark">
+                                                        <tr>
+                                                            <th><i class="fas fa-clock me-1"></i>Horaires</th>
+                                                            {% for jour_nom in jours_noms %}
+                                                                <th><i class="fas fa-calendar-day me-1"></i>{{ jour_nom }}</th>
+                                                            {% endfor %}
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for row in data.table %}
+                                                        <tr>
+                                                            <th class="fw-bold text-primary">{{ row.horaire }}</th>
+                                                            {% for emploi in row.jours %}
+                                                                <td class="p-1 edt-cell">
+                                                                    {% if emploi %}
+                                                                        <div class="cours-info cours-default position-relative">
+                                                                            <!-- Icône d'indisponibilité -->
+                                                                            <span class="indisponibilite-icon" 
+                                                                                   data-bs-toggle="modal" 
+                                                                                   data-bs-target="#indisponibiliteModal"
+                                                                                   data-enseignement-id="{{ emploi.enseignement.id }}"
+                                                                                   data-enseignement-nom="{{ emploi.enseignement.get_ues_display }}"
+                                                                                   data-horaire="{{ row.horaire }}"
+                                                                                   data-jour-semaine="{{ jours_noms|get_list_item:forloop.parentloop.counter0 }}"
+                                                                                   data-date-cours="{{ emploi.date_debut|date:'d/m/Y' }}"
+                                                                                   data-salle-nom="{{ salle.nom }}"
+                                                                                   data-salle-id="{{ salle.id }}"
+                                                                                   title="Signaler une indisponibilité">
+                                                                                <i class="fas fa-calendar-times"></i>
+                                                                            </span>
+                                                                            
+                                                                            <div>
+                                                                                <i class="fas fa-chalkboard-teacher me-1"></i>
+                                                                                <div class="mb-1 fw-bold text-dark">
+                                                                                    {{ emploi.enseignement.get_ues_display|truncatechars:30 }}
+                                                                                </div>
+                                                                                
+                                                                                <div class="mb-1 text-muted" style="font-size: 0.75rem;">
+                                                                                    {% for enseignant in emploi.enseignement.enseignant_responsable.all %}
+                                                                                        <i class="fas fa-user-tie me-1"></i>
+                                                                                        {{ enseignant.last_name }} {{ enseignant.first_name}}{% if not forloop.last %} | {% endif %}
+                                                                                        {% if not forloop.last %}<br>{% endif %}
+                                                                                    {% endfor %}
+                                                                                </div>
+                                                                                
+                                                                                {% if emploi.enseignement.type_enseignement %}
+                                                                                    <span class="badge badge-filiere bg-secondary">
+                                                                                        {{ emploi.enseignement.type_enseignement }}
+                                                                                    </span>
+                                                                                {% endif %}
+                                                                            </div>
+                                                                        </div>
+                                                                    {% endif %}
+                                                                </td>
+                                                            {% endfor %}
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <div class="py-5 text-center">
+                        <i class="mb-3 fas fa-door-closed fa-4x text-muted"></i>
+                        <h4 class="text-muted">Aucun emploi du temps trouvé</h4>
+                        <p class="text-muted">
+                            {% if selected_salle_id %}
+                                Vous n'avez pas de cours programmé dans la salle sélectionnée.
+                            {% else %}
+                                Vous n'avez pas encore de cours programmé dans aucune salle.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Modal d'indisponibilité -->
+    <div class="modal fade" id="indisponibiliteModal" tabindex="-1" aria-labelledby="indisponibiliteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="text-white modal-header bg-warning">
+                    <h5 class="modal-title" id="indisponibiliteModalLabel">
+                        <i class="fas fa-calendar-times me-2"></i>
+                        Signaler une indisponibilité
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" action="{% url 'accounts:declarer_indisponibilite' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <!-- Champs cachés pour les données du cours -->
+                        <input type="hidden" id="enseignement_id" name="enseignement_id">
+                        <input type="hidden" id="horaire_cours" name="horaire_cours">
+                        <input type="hidden" id="jour_semaine" name="jour_semaine">
+                        <input type="hidden" id="date_cours" name="date_cours">
+                        <input type="hidden" id="salle_id" name="salle_id">
+                        
+                        <!-- Période d'indisponibilité -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">
+                                <i class="fas fa-calendar-alt me-2"></i>Période d'indisponibilité
+                            </h6>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="date_debut" class="form-label fw-bold">
+                                        <i class="fas fa-calendar-plus me-2"></i>Date de début
+                                    </label>
+                                    <input type="date" class="form-control" id="date_debut" name="date_debut" required>
+                                    <div class="form-text">Date à partir de laquelle vous êtes indisponible</div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="date_fin" class="form-label fw-bold">
+                                        <i class="fas fa-calendar-minus me-2"></i>Date de fin
+                                    </label>
+                                    <input type="date" class="form-control" id="date_fin" name="date_fin" required>
+                                    <div class="form-text">Date jusqu'à laquelle vous êtes indisponible</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Motif et détails -->
+                        <div class="mb-3">
+                            <label for="motif" class="form-label fw-bold">
+                                <i class="fas fa-tag me-2"></i>Motif d'indisponibilité
+                            </label>
+                            <select class="form-control" id="motif" name="motif" required>
+                                <option value="">Sélectionnez un motif</option>
+                                <option value="Congé annuel">Congé annuel</option>
+                                <option value="Formation">Formation</option>
+                                <option value="Maladie">Maladie</option>
+                                <option value="Mission">Mission</option>
+                                <option value="Congé maternité">Congé maternité</option>
+                                <option value="Congé paternité">Congé paternité</option>
+                                <option value="Congé maladie">Congé maladie</option>
+                                <option value="Congé exceptionnel">Congé exceptionnel</option>
+                                <option value="Raison personnelle">Raison personnelle</option>
+                                <option value="Autre">Autre</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="detail" class="form-label fw-bold">
+                                <i class="fas fa-info-circle me-2"></i>Détails supplémentaires
+                            </label>
+                            <textarea class="form-control" id="detail" name="detail" rows="4" 
+                                      placeholder="Précisez les détails de votre indisponibilité (raison, contacts d'urgence, etc.)..."></textarea>
+                            <div class="form-text">Ces informations seront visibles par l'administration</div>
+                        </div>
+
+                        <!-- Avertissement -->
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Important :</strong> Votre indisponibilité sera signalée à l'administration. 
+                            Veuillez vous assurer de fournir des informations précises pour faciliter le réaménagement des cours.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>Annuler
+                        </button>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-calendar-times me-1"></i>Signaler l'indisponibilité
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal d'export PDF avec sélection de dates pour enseignant -->
+    <div class="modal fade date-range-modal" id="exportPdfModal" tabindex="-1" aria-labelledby="exportPdfModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form action="{% url 'theme:exporter_emplois_enseignant' %}" method="GET" id="exportPdfForm">
+                    <div class="text-white modal-header" style="background: var(--primary-gradient);">
+                        <h5 class="modal-title" id="exportPdfModalLabel">
+                            <i class="fas fa-download me-2"></i>
+                            Exporter mon emploi du temps
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- Contenu du modal d'export PDF -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-calendar me-2"></i>Sélectionner la période
+                            </label>
+                            <div class="mb-2 form-check">
+                                <input class="form-check-input" type="radio" name="date_range_type" id="recent_dates" value="recent" checked>
+                                <label class="form-check-label" for="recent_dates">
+                                    Période la plus récente
+                                </label>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input class="form-check-input" type="radio" name="date_range_type" id="custom_dates" value="custom">
+                                <label class="form-check-label" for="custom_dates">
+                                    Période spécifique
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="customDateFields" style="display: none;">
+                            <div class="mb-3">
+                                <label for="date_debut" class="form-label">Date de début</label>
+                                <input type="date" class="form-control flatpickr-input" id="date_debut" name="date_debut">
+                            </div>
+                            <div class="mb-3">
+                                <label for="date_fin" class="form-label">Date de fin</label>
+                                <input type="date" class="form-control flatpickr-input" id="date_fin" name="date_fin">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-history me-2"></i>Mes périodes disponibles
+                            </label>
+                            <div class="available-periods">
+                                {% for periode in mes_periodes_disponibles %}
+                                    <div class="period-item" data-debut="{{ periode.debut|date:'Y-m-d' }}" data-fin="{{ periode.fin|date:'Y-m-d' }}"
+                                         onclick="selectPeriod('{{ periode.debut|date:'Y-m-d' }}', '{{ periode.fin|date:'Y-m-d' }}')">
+                                        <i class="fas fa-calendar-alt me-2"></i>
+                                        {{ periode.label }}
+                                    </div>
+                                {% empty %}
+                                    <div class="py-2 text-center text-muted">
+                                        Aucune période disponible
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>Annuler
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-download me-1"></i>Exporter
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info footer -->
+    <div class="mt-4 text-center">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Mode Enseignant :</strong> Vous consultez uniquement vos propres emplois du temps en lecture seule. 
+            Pour toute modification, veuillez contacter l'administration.
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Gestion du modal d'indisponibilité
+document.addEventListener('DOMContentLoaded', function() {
+    const indisponibiliteModal = document.getElementById('indisponibiliteModal');
+    
+    if (indisponibiliteModal) {
+        indisponibiliteModal.addEventListener('show.bs.modal', function(event) {
+            const button = event.relatedTarget;
+            
+            // Récupérer les données du cours
+            const enseignementId = button.getAttribute('data-enseignement-id');
+            const enseignementNom = button.getAttribute('data-enseignement-nom');
+            const horaire = button.getAttribute('data-horaire');
+            const jourSemaine = button.getAttribute('data-jour-semaine');
+            const dateCours = button.getAttribute('data-date-cours');
+            const salleNom = button.getAttribute('data-salle-nom');
+            const salleId = button.getAttribute('data-salle-id');
+            
+            // Remplir les champs cachés
+            document.getElementById('enseignement_id').value = enseignementId;
+            document.getElementById('horaire_cours').value = horaire;
+            document.getElementById('jour_semaine').value = jourSemaine;
+            document.getElementById('date_cours').value = dateCours;
+            document.getElementById('salle_id').value = salleId || '';
+            
+            // Définir la date de début comme étant la date du cours
+            if (dateCours) {
+                // Convertir la date du format dd/mm/yyyy vers yyyy-mm-dd
+                const [day, month, year] = dateCours.split('/');
+                const dateCoursISO = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+                
+                document.getElementById('date_debut').value = dateCoursISO;
+                document.getElementById('date_fin').value = dateCoursISO;
+            } else {
+                // Fallback si pas de date spécifique
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('date_debut').value = today;
+                document.getElementById('date_fin').value = today;
+            }
+        });
+    }
+    
+    // Validation des dates d'indisponibilité
+    const dateDebut = document.getElementById('date_debut');
+    const dateFin = document.getElementById('date_fin');
+    
+    if (dateDebut && dateFin) {
+        function validateIndispoDates() {
+            if (dateDebut.value && dateFin.value) {
+                const debut = new Date(dateDebut.value);
+                const fin = new Date(dateFin.value);
+                
+                if (fin < debut) {
+                    dateFin.setCustomValidity('La date de fin ne peut pas être antérieure à la date de début.');
+                    dateFin.classList.add('is-invalid');
+                } else {
+                    dateFin.setCustomValidity('');
+                    dateFin.classList.remove('is-invalid');
+                }
+            }
+        }
+        
+        dateDebut.addEventListener('change', validateIndispoDates);
+        dateFin.addEventListener('change', validateIndispoDates);
+    }
+});
+
+// Animation au scroll
+window.addEventListener('scroll', function() {
+    const cards = document.querySelectorAll('.stats-card');
+    cards.forEach(card => {
+        const cardTop = card.getBoundingClientRect().top;
+        const cardVisible = 150;
+        
+        if (cardTop < window.innerHeight - cardVisible) {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }
+    });
+});
+
+// Tooltip pour les cours tronqués
+document.addEventListener('DOMContentLoaded', function() {
+    const coursInfo = document.querySelectorAll('.cours-info .fw-bold');
+    coursInfo.forEach(info => {
+        if (info.textContent.includes('...')) {
+            info.title = info.textContent;
+        }
+    });
+
+    // Gestion du bouton "Voir toutes les périodes"
+    const viewButtons = document.querySelectorAll('.view-all-periods-btn');
+    
+    viewButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const salleId = this.getAttribute('data-salle-id');
+            const allPeriodsSection = document.getElementById(`all-periods-${salleId}`);
+            
+            if (allPeriodsSection.style.display === 'none' || allPeriodsSection.style.display === '') {
+                allPeriodsSection.style.display = 'block';
+                this.innerHTML = '<i class="fas fa-eye-slash me-1"></i> Masquer les périodes';
+            } else {
+                allPeriodsSection.style.display = 'none';
+                this.innerHTML = '<i class="fas fa-eye me-1"></i> Voir toutes les périodes';
+            }
+        });
+    });
+
+    // Gestion du bouton "Voir" pour afficher uniquement la salle sélectionnée
+    const viewSalleButtons = document.querySelectorAll('.view-salle-btn');
+    
+    viewSalleButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const salleId = this.getAttribute('data-salle-id');
+            const allSalleCards = document.querySelectorAll('.card.mb-5');
+            
+            // Masquer toutes les cartes de salle
+            allSalleCards.forEach(card => {
+                card.style.display = 'none';
+            });
+            
+            // Afficher uniquement la salle sélectionnée
+            const selectedSalleCard = this.closest('.card.mb-5');
+            selectedSalleCard.style.display = 'block';
+            
+            // Ajouter un bouton "Voir toutes les salles"
+            if (!document.getElementById('show-all-salles-btn')) {
+                const showAllButton = document.createElement('button');
+                showAllButton.id = 'show-all-salles-btn';
+                showAllButton.className = 'btn btn-primary-enhanced btn-enhanced mb-3';
+                showAllButton.innerHTML = '<i class="fas fa-list me-1"></i> Voir toutes les salles';
+                
+                showAllButton.addEventListener('click', function() {
+                    allSalleCards.forEach(card => {
+                        card.style.display = 'block';
+                    });
+                    this.remove();
+                });
+                
+                // Insérer le bouton avant la première carte
+                allSalleCards[0].parentNode.insertBefore(showAllButton, allSalleCards[0]);
+            }
+        });
+    });
+});
+
+// Fonction pour sélectionner une période
+function selectPeriod(dateDebut, dateFin) {
+    document.getElementById('custom_dates').checked = true;
+    document.getElementById('date_debut').value = dateDebut;
+    document.getElementById('date_fin').value = dateFin;
+    document.getElementById('customDateFields').style.display = 'block';
+}
+
+// Gestion des radios
+document.addEventListener('DOMContentLoaded', function() {
+    const recentRadio = document.getElementById('recent_dates');
+    const customRadio = document.getElementById('custom_dates');
+    const customDateFields = document.getElementById('customDateFields');
+    
+    recentRadio.addEventListener('change', function() {
+        if (this.checked) {
+            customDateFields.style.display = 'none';
+            document.getElementById('date_debut').value = '';
+            document.getElementById('date_fin').value = '';
+        }
+    });
+    
+    customRadio.addEventListener('change', function() {
+        if (this.checked) {
+            customDateFields.style.display = 'block';
+        }
+    });
+});
+</script>
+{% endblock %}

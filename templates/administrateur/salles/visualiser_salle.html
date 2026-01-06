@@ -1,0 +1,1845 @@
+{% extends 'administrateur/base_simple.html' %}
+
+{% load static %}
+
+{% block title %}Visualisation des salles - Smart Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Variables CSS pour la cohérence des couleurs */
+:root {
+    --primary-gradient: linear-gradient(180deg, #0a1f35 0%, #154169 50%, #0f2d4a 100%);
+    --primary-color: #154169;
+    --primary-dark: #0a1f35;
+    --accent-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --light-bg: #f8f9fc;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes float {
+    0%, 100% { 
+        transform: translateY(0px) rotate(0deg); 
+        opacity: 0.5; 
+    }
+    50% { 
+        transform: translateY(-20px) rotate(180deg); 
+        opacity: 1; 
+    }
+}
+
+/* Page container */
+.page-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 1rem 0;
+}
+
+/* Page heading amélioré */
+.page-heading {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.page-heading::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1 )"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.page-heading h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 1;
+}
+
+/* Messages d'alerte améliorés */
+.alert-enhanced {
+    border: none;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 0.5rem 0;
+    box-shadow: var(--shadow-light);
+    animation: slideInLeft 0.6s ease-out;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left: 4px solid var(--accent-color);
+}
+
+/* Cards statistiques améliorées */
+.stats-card {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+    border: none;
+}
+
+.stats-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-heavy);
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--primary-gradient);
+}
+
+.stats-card.primary::before {
+    background: var(--primary-gradient);
+}
+
+.stats-card.success::before {
+    background: linear-gradient(90deg, #28a745, #20c997);
+}
+
+.stats-card .card-icon {
+    font-size: 2rem;
+    opacity: 0.8;
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover .card-icon {
+    transform: scale(1.1);
+    animation: pulse 1s infinite;
+}
+
+.stats-number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0.3rem 0;
+}
+
+.stats-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+/* Container principal amélioré */
+.main-container {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: var(--shadow-medium);
+    margin-top: 1.5rem;
+    animation: fadeInUp 1s ease-out;
+    position: relative;
+}
+
+.main-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--primary-gradient);
+    border-radius: 20px 20px 0 0;
+}
+
+/* En-tête de section */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #f1f3f4;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+/* Boutons améliorés */
+.btn-enhanced {
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+    border: none;
+    position: relative;
+    overflow: hidden;
+    font-size: 0.85rem;
+}
+
+.btn-enhanced::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-enhanced:hover::before {
+    left: 100%;
+}
+
+.btn-primary-enhanced {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 4px 15px rgba(21, 65, 105, 0.3);
+}
+
+.btn-primary-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(21, 65, 105, 0.4);
+}
+
+.btn-success-enhanced {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+.btn-danger-enhanced {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+}
+
+.btn-danger-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+}
+
+/* Formulaire de recherche amélioré */
+.search-container {
+    background: #f8f9fc;
+    border-radius: 10px;
+    padding: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.search-input {
+    border: none;
+    background: white;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    flex: 1;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    min-width: 0; /* Permet au flex item de se rétrécir */
+}
+
+.search-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(21, 65, 105, 0.2);
+    transform: scale(1.02);
+}
+
+/* Conteneur responsive pour le tableau */
+.table-responsive-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 1.5rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow-light);
+    pointer-events: auto; /* S'assure que les événements de la souris sont capturés */
+}
+
+/* Tableau amélioré */
+.table-enhanced {
+    border: none;
+    width: 100%;
+    min-width: 800px; /* Largeur minimale pour éviter la compression excessive */
+    margin-bottom: 0;
+}
+
+/* En-tête du tableau avec dégradé */
+.table-enhanced thead th {
+    background: var(--primary-gradient) !important;
+    color: white !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem 0.75rem;
+    border: none;
+    position: relative;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    font-size: 0.85rem;
+    white-space: nowrap; /* Empêche le retour à la ligne dans les en-têtes */
+}
+
+.table-enhanced thead th::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.table-enhanced tbody tr {
+    transition: all 0.3s ease;
+    border: none;
+    background: white;
+}
+
+.table-enhanced tbody tr:hover {
+    background: linear-gradient(135deg, #f8f9fc 0%, #e9ecef 100%);
+    transform: scale(1.01);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.table-enhanced tbody td {
+    padding: 1rem 0.75rem;
+    border: none;
+    border-bottom: 1px solid #f1f3f4;
+    vertical-align: middle;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.table-enhanced tbody th {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    color: var(--primary-color);
+    font-weight: 700;
+    padding: 1rem 0.75rem;
+    border: none;
+    border-bottom: 1px solid #f1f3f4;
+    font-size: 0.9rem;
+}
+
+/* Boutons d'action dans le tableau */
+.action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0.2rem;
+    transition: all 0.3s ease;
+    border: none;
+    font-size: 0.8rem;
+}
+
+.action-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Styles pour la pagination */
+.pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: #f8f9fc;
+    border-radius: 10px;
+    box-shadow: var(--shadow-light);
+    pointer-events: auto; /* S'assure que les événements de la souris sont capturés */
+}
+
+.pagination-info {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.pagination-btn {
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer !important;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    z-index: 10; /* Assure que le bouton est au-dessus des autres éléments */
+}
+
+.pagination-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(21, 65, 105, 0.3);
+}
+
+.pagination-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.pagination-btn:disabled:hover {
+    transform: translateY(0px); /* Pas de translation */
+    box-shadow: none; /* Pas d'ombre */
+    opacity: 0.8; /* Légèrement plus opaque pour montrer une interaction */
+}
+
+.page-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 1rem;
+}
+
+.page-input {
+    width: 60px;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.page-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(21, 65, 105, 0.1);
+}
+
+/* Indicateur de chargement */
+.loading-indicator {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 0.5rem;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Modales améliorées */
+.modal-content-enhanced {
+    border-radius: 15px;
+    border: none;
+    box-shadow: var(--shadow-heavy);
+    overflow: hidden;
+}
+
+.modal-header-enhanced {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border: none;
+}
+
+.modal-header-enhanced .modal-title {
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.modal-body-enhanced {
+    padding: 1.5rem;
+}
+
+.modal-footer-enhanced {
+    padding: 1rem 1.5rem;
+    border: none;
+    background: #f8f9fc;
+}
+
+/* Formulaires améliorés */
+.form-group-enhanced {
+    margin-bottom: 1rem;
+}
+
+.form-label-enhanced {
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.4rem;
+    display: block;
+    font-size: 0.9rem;
+}
+
+.form-control-enhanced {
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    transition: all 0.3s ease;
+    background: white;
+    font-size: 0.9rem;
+    width: 100%;
+}
+
+.form-control-enhanced:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(21, 65, 105, 0.1);
+    outline: none;
+}
+
+
+.btn-import-salle {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-import-salle:hover {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(59, 130, 246, 0.3);
+}
+
+.btn-import-salle:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+}
+
+.btn-import-salle:focus {
+    outline: none;
+    ring: 2px solid rgba(59, 130, 246, 0.5);
+}
+
+/* Effet de brillance au survol */
+.btn-import-salle::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        to bottom right,
+        rgba(255, 255, 255, 0.2),
+        rgba(255, 255, 255, 0.1),
+        transparent
+    );
+    transform: rotate(45deg);
+    transition: all 0.5s ease;
+    opacity: 0;
+}
+
+.btn-import-salle:hover::before {
+    opacity: 1;
+    animation: shine 1.5s infinite;
+}
+
+@keyframes shine {
+    0% {
+        transform: translateX(-100%) translateY(-100%) rotate(45deg);
+    }
+    100% {
+        transform: translateX(100%) translateY(100%) rotate(45deg);
+    }
+}
+
+/* Effet de brillance au survol */
+.btn-import-blue::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        to bottom right,
+        rgba(255, 255, 255, 0.2),
+        rgba(255, 255, 255, 0.1),
+        transparent
+    );
+    transform: rotate(45deg);
+    transition: all 0.5s ease;
+    opacity: 0;
+}
+
+.btn-import-blue:hover::before {
+    opacity: 1;
+    animation: shine 1.5s infinite;
+}
+
+.btn-export-salle {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.btn-export-salle:hover {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(59, 130, 246, 0.3);
+}
+
+
+@keyframes shine {
+    0% {
+        transform: translateX(-100%) translateY(-100%) rotate(45deg);
+    }
+    100% {
+        transform: translateX(100%) translateY(100%) rotate(45deg);
+    }
+}
+
+/* Responsive design */
+@media (max-width: 1200px) {
+    .table-enhanced {
+        min-width: 700px;
+    }
+}
+
+@media (max-width: 992px) {
+    .table-enhanced {
+        min-width: 600px;
+        font-size: 0.85rem;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.75rem 0.5rem;
+    }
+    
+    .pagination-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .pagination-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .page-heading h3 {
+        font-size: 1.5rem;
+    }
+    
+    .main-container {
+        padding: 1rem;
+        margin: 0.5rem;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+    }
+    
+    .search-container {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .table-enhanced {
+        font-size: 0.8rem;
+        min-width: 400px;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.5rem 0.4rem;
+        font-size: 0.75rem;
+    }
+    
+    .stats-card {
+        margin-bottom: 0.75rem;
+        padding: 1rem;
+    }
+    
+    .stats-number {
+        font-size: 1.5rem;
+    }
+    
+    .stats-label {
+        font-size: 0.75rem;
+    }
+    
+    .action-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 0.7rem;
+        margin: 0 0.1rem;
+    }
+    
+    .pagination-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+    }
+    
+    .page-input {
+        width: 50px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-container {
+        padding: 0.5rem 0;
+    }
+    
+    .page-heading {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .page-heading h3 {
+        font-size: 1.3rem;
+    }
+    
+    .main-container {
+        padding: 0.75rem;
+        margin: 0.25rem;
+    }
+    
+    .table-enhanced {
+        min-width: 350px;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.4rem 0.3rem;
+        font-size: 0.7rem;
+    }
+    
+    .btn-enhanced {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+    }
+    
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+    
+    .modal-body-enhanced {
+        padding: 1rem;
+    }
+    
+    /* Optimisation spéciale pour la recherche sur très petits écrans */
+    .search-container {
+        padding: 0.5rem;
+        gap: 0.4rem;
+    }
+    
+    .search-input {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8rem;
+    }
+    
+    .btn-enhanced {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .pagination-controls {
+        gap: 0.3rem;
+    }
+    
+    .pagination-btn {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.75rem;
+    }
+}
+
+/* Media query spéciale pour les très petits écrans (Galaxy Z Fold 5 et similaires) */
+@media (max-width: 360px) {
+    .container {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+    
+    .page-heading {
+        padding: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .page-heading h3 {
+        font-size: 1.1rem;
+    }
+    
+    .main-container {
+        padding: 0.5rem;
+        margin: 0.1rem;
+    }
+    
+    .section-header {
+        gap: 0.5rem;
+    }
+    
+    .section-title {
+        font-size: 1.2rem;
+    }
+    
+    /* Optimisation critique pour la recherche */
+    .search-container {
+        padding: 0.4rem;
+        gap: 0.3rem;
+        flex-direction: column;
+    }
+    
+    .search-input {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.75rem;
+        border-radius: 6px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    
+    .btn-enhanced {
+        font-size: 0.7rem;
+        padding: 0.35rem 0.6rem;
+        width: 100%;
+        text-align: center;
+        border-radius: 6px;
+    }
+    
+    /* Tableau ultra-compact */
+    .table-enhanced {
+        min-width: 300px;
+        font-size: 0.65rem;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.3rem 0.2rem;
+        font-size: 0.65rem;
+    }
+    
+    .action-btn {
+        width: 24px;
+        height: 24px;
+        font-size: 0.6rem;
+        margin: 0 0.05rem;
+    }
+    
+    /* Cards statistiques ultra-compactes */
+    .stats-card {
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stats-number {
+        font-size: 1.2rem;
+    }
+    
+    .stats-label {
+        font-size: 0.65rem;
+    }
+    
+    .card-icon {
+        font-size: 1.5rem !important;
+    }
+    
+    /* Modales optimisées */
+    .modal-dialog {
+        margin: 0.25rem;
+    }
+    
+    .modal-header-enhanced {
+        padding: 1rem;
+    }
+    
+    .modal-body-enhanced {
+        padding: 0.75rem;
+    }
+    
+    .modal-footer-enhanced {
+        padding: 0.75rem;
+    }
+    
+    .modal-title {
+        font-size: 1rem !important;
+    }
+    
+    .form-control-enhanced {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8rem;
+    }
+    
+    .form-label-enhanced {
+        font-size: 0.8rem;
+    }
+    
+    /* Pagination ultra-compacte */
+    .pagination-container {
+        padding: 0.75rem;
+        gap: 0.75rem;
+    }
+    
+    .pagination-btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.7rem;
+    }
+    
+    .page-input {
+        width: 40px;
+        padding: 0.25rem 0.4rem;
+        font-size: 0.7rem;
+    }
+    
+    .pagination-info {
+        font-size: 0.75rem;
+        text-align: center;
+    }
+}
+
+/* Media query pour les écrans extrêmement petits (moins de 320px) */
+@media (max-width: 320px) {
+    .page-heading h3 {
+        font-size: 1rem;
+    }
+    
+    .section-title {
+        font-size: 1.1rem;
+    }
+    
+    .search-input {
+        font-size: 0.7rem;
+        padding: 0.3rem 0.4rem;
+    }
+    
+    .btn-enhanced {
+        font-size: 0.65rem;
+        padding: 0.3rem 0.5rem;
+    }
+    
+    .table-enhanced {
+        min-width: 280px;
+        font-size: 0.6rem;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.25rem 0.15rem;
+        font-size: 0.6rem;
+    }
+    
+    .action-btn {
+        width: 22px;
+        height: 22px;
+        font-size: 0.55rem;
+    }
+    
+    .pagination-btn {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.65rem;
+    }
+    
+    .page-input {
+        width: 35px;
+        padding: 0.2rem 0.3rem;
+        font-size: 0.65rem;
+    }
+}
+
+/* Animations d'entrée pour les éléments */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+}
+
+.animate-on-scroll.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Indicateur de scroll horizontal pour mobile */
+.table-responsive-wrapper::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(45deg, transparent 50%, rgba(21, 65, 105, 0.3) 50%);
+    border-radius: 0 0 12px 0;
+    pointer-events: none;
+}
+
+@media (min-width: 769px) {
+    .table-responsive-wrapper::after {
+        display: none;
+    }
+}
+
+/* Responsive button group */
+@media (max-width: 768px) {
+    .button-group-responsive {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 0.5rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .button-group-responsive .button-text {
+        display: none;
+    }
+    .button-group-responsive .btn .fas {
+        margin-right: 0 !important;
+    }
+    .button-group-responsive .btn {
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Page Heading -->
+    <div class="container">
+        <div class="page-heading">
+            <h3>Visualisation des Salles</h3>
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert-enhanced">
+                    <i class="fas fa-check-circle me-2"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Content Row -->
+        <div class="row">
+            <!-- Total campus Card -->
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card primary">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-primary">
+                                Total campus
+                            </div>
+                            <div class="stats-number">{{ total_campus }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-building card-icon text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card success">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-success">Disponibles</div>
+                            <div class="stats-number">{{ salle_disponibles|default:0 }}</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-check-circle card-icon text-success"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!--- total salles  -->
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card primary">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-primary">
+                                Total salles
+                            </div>
+                            <div class="stats-number" id="total-salles-display">{{ total_salle }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chalkboard card-icon text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!--- Dernière mise à jour  -->
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card info">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-info">
+                                Dernière mise à jour
+                            </div>
+                            <div class="stats-number" id="last-update-display">
+                                {% if last_update %}{{ last_update|date:"d/m/Y H:i" }}{% else %}N/A{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock card-icon text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <div class="main-container">
+            <div class="section-header">
+                <h4 class="section-title">Liste des salles</h4>
+                <div class="gap-2 d-flex button-group-responsive">
+                    <button type="button" class="btn btn-export-salle" data-bs-toggle="modal" data-bs-target="#exportSalleModal">
+                        <i class="fas fa-file-export me-2"></i><span class="button-text">Exporter</span>
+                    </button>
+                    <button type="button" class="btn btn-success-enhanced btn-enhanced" data-bs-toggle="modal" data-bs-target="#importSalleModal">
+                        <i class="fas fa-file-import me-2"></i><span class="button-text">Importer</span>
+                    </button>
+                    <button class="btn btn-primary-enhanced btn-enhanced" data-bs-toggle="modal" data-bs-target="#addnewsalleModal">
+                        <i class="fas fa-plus me-2"></i><span class="button-text">Ajouter</span>
+                    </button>
+                </div>
+            </div>
+           <div class="search-container">
+                <form method="post" class="d-flex w-100" id="search-form">
+                    {% csrf_token %}
+                    <input type="search" name="query" id="search-input" class="search-input" placeholder="Rechercher une salle..." value="{{ search_query }}">
+                    <button class="btn btn-success-enhanced btn-enhanced" name="search">
+                        <i class="fas fa-search me-2"></i>Rechercher
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Indicateur de chargement -->
+            <div class="loading-indicator" id="loading-indicator">
+                <div class="loading-spinner"></div>
+                Chargement...
+            </div>
+            
+            <div class="table-responsive-wrapper">
+                <table class="table table-enhanced" id="salles-table">
+                    <thead>
+                        <tr>
+                            <th scope="col"><i class="fas fa-hashtag me-2"></i>ID</th>
+                            <th scope="col"><i class="fas fa-door-open me-2"></i>Nom Salle</th>
+                            <th scope="col"><i class="fas fa-boxes me-2"></i>Capacite</th>
+                            <th scope="col"><i class="fas fa-building me-2"></i>Nom du campus</th>
+                            <th scope="col"><i class="fas fa-toggle-on me-2"></i>Statut</th>
+                            <th scope="col"><i class="fas fa-clock me-2"></i>Mise à jour</th>
+                            <th scope="col"><i class="fas fa-cogs me-2"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Les données seront insérées ici par JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Contrôles de pagination -->
+            <div class="pagination-container">
+                <div class="pagination-info">
+                    <span id="pagination-info">Affichage de 0 à 0 sur 0 salle</span>
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="first-btn" onclick="goToPage(1)">
+                        <i class="fas fa-angle-double-left"></i>
+                        Premier
+                    </button>
+                    <button class="pagination-btn" id="prev-btn" onclick="previousPage()">
+                        <i class="fas fa-angle-left"></i>
+                        Précédent
+                    </button>
+                    <div class="page-selector">
+                        <span>Page</span>
+                        <input type="number" id="page-input" class="page-input" min="1" onchange="goToInputPage()" onkeypress="handlePageInputKeypress(event)">
+                        <span>sur <span id="total-pages">1</span></span>
+                    </div>
+                    <button class="pagination-btn" id="next-btn" onclick="nextPage()">
+                        Suivant
+                        <i class="fas fa-angle-right"></i>
+                    </button>
+                    <button class="pagination-btn" id="last-btn" onclick="goToLastPage()">
+                        Dernier
+                        <i class="fas fa-angle-double-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour ajouter une salle -->
+<div class="modal fade" id="addnewsalleModal" tabindex="-1" aria-labelledby="addnewsalleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="" method="post">
+            {% csrf_token %}
+            <div class="modal-content modal-content-enhanced">
+                <div class="modal-header modal-header-enhanced">
+                    <h1 class="modal-title fs-5" id="addnewsalleModalLabel">
+                        <i class="fas fa-plus me-2"></i>Ajouter une salle
+                    </h1>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body modal-body-enhanced">
+                    <div class="form-group-enhanced">
+                        <label for="nom" class="form-label-enhanced">Nom de la salle</label>
+                        <input required type="text" name="nom" class="form-control form-control-enhanced" placeholder="Entrez le nom de la salle">
+                    </div>
+                    
+                    <div class="form-group-enhanced">
+                        <label for="capacite" class="form-label-enhanced">Capacite</label>
+                        <input required type="number" name="capacite" class="form-control form-control-enhanced" placeholder="Entrez la capacite">
+                    </div>
+                    <div class="form-group-enhanced">
+                        <label for="campus" class="form-label-enhanced">Campus</label>
+                        <select name="campus" class="form-control form-control-enhanced" required>
+                            <option value="">Sélectionnez le campus</option>
+                            {% for campus in campus_choices %}
+                                <option value="{{ campus.id }}">{{ campus.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                   
+                    <div class="form-group-enhanced">
+                        <label for="statut" class="form-label-enhanced">
+                            <i class="fas fa-toggle-on me-2"></i>Statut de la salle
+                        </label>
+                        <select name="statut" class="form-control form-control-enhanced" required>
+                            <option value="">Sélectionnez le statut</option>
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                     
+                </div>
+                <div class="modal-footer modal-footer-enhanced">
+                    <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary-enhanced btn-enhanced" name="create">
+                        <i class="fas fa-plus me-2"></i>Ajouter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modales pour modifier et supprimer (générées dynamiquement pour chaque salle) -->
+{% for s in salle %}
+<!-- Update salle modal -->
+<div class="modal fade" id="updatesalleModal_{{ s.id }}" tabindex="-1" aria-labelledby="updatesalleModalLabel_{{ s.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="id" value="{{ s.id }}">
+            <div class="modal-content modal-content-enhanced">
+                <div class="modal-header modal-header-enhanced">
+                    <h1 class="modal-title fs-5" id="updatesalleModalLabel_{{ s.id }}">
+                        <i class="fas fa-edit me-2"></i>Modifier la salle
+                    </h1>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body modal-body-enhanced">
+                    <div class="form-group-enhanced">
+                        <label for="nom" class="form-label-enhanced">Nom de la salle</label>
+                        <input required type="text" name="nom" class="form-control form-control-enhanced" value="{{ s.nom }}">
+                    </div>
+                    
+                    <div class="form-group-enhanced">
+                        <label for="capacite" class="form-label-enhanced">Capacite de la salle</label>
+                        <input required type="number" name="capacite" class="form-control form-control-enhanced" value="{{ s.capacite }}">
+                    </div>
+                    <div class="form-group-enhanced">
+                        <label for="campus" class="form-label-enhanced">
+                            <i class="fas fa-building me-2"></i>Campus
+                        </label>
+                        <select name="campus" class="form-control form-control-enhanced" required>
+                            {% for campus in campus_choices %}
+                                <option value="{{ campus.id }}" {% if s.campus.id == campus.id %}selected{% endif %}>{{ campus.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                   
+                    <div class="form-group-enhanced">
+                        <label for="statut" class="form-label-enhanced">
+                            <i class="fas fa-toggle-on me-2"></i>Statut de la salle
+                        </label>
+                        <select name="statut" class="form-control form-control-enhanced" required>
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if s.statut == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-enhanced">
+                    <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary-enhanced btn-enhanced" name="update">
+                        <i class="fas fa-save me-2"></i>Mettre à jour
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete salle modal -->
+<div class="modal fade" id="deletesalleModal_{{ s.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="deletesalleModalLabel_{{ s.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="id" value="{{ s.id }}">
+            <div class="modal-content modal-content-enhanced">
+                <div class="text-white modal-header modal-header-enhanced bg-danger">
+                    <h1 class="modal-title fs-5" id="deletesalleModalLabel_{{ s.id }}">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirmer la suppression
+                    </h1>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="text-center modal-body modal-body-enhanced">
+                    <i class="mb-3 fas fa-trash-alt fa-3x text-danger"></i>
+                    <p class="fs-5">Êtes-vous sûr de vouloir supprimer cette salle ?</p>
+                    <p class="text-muted">Cette action est irréversible.</p>
+                    <div class="alert alert-warning">
+                        <strong>{{ s.nom }}</strong> - {{ s.campus.nom }}
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-enhanced">
+                    <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-danger-enhanced btn-enhanced" name="delete">
+                        <i class="fas fa-trash me-2"></i>Supprimer définitivement
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Modal d'importation des salles -->
+<div class="modal fade" id="importSalleModal" tabindex="-1" aria-labelledby="importSalleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content modal-content-enhanced">
+            <div class="modal-header modal-header-enhanced">
+                <h5 class="modal-title" id="importSalleModalLabel">
+                    <i class="fas fa-file-import me-2"></i>Importer des salles
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'theme:importer_salles' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body modal-body-enhanced">
+                    <div class="mb-3 form-group-enhanced">
+                        <label for="salle-dropzone-file" class="form-label-enhanced">Fichier Excel</label>
+                        <div class="w-100">
+                            <label for="salle-dropzone-file" class="p-4 d-flex flex-column align-items-center justify-content-center w-100" style="border: 2px dashed var(--primary-color); border-radius: 8px; cursor: pointer; background-color: var(--light-bg);">
+                                <i class="mb-2 fas fa-cloud-upload-alt fa-2x text-primary"></i>
+                                <p class="mb-1 fw-bold text-primary">Cliquez pour sélectionner un fichier</p>
+                                <p class="text-xs text-muted">Fichier Excel (.xls, .xlsx) nommé "salles.xlsx"</p>
+                                <input id="salle-dropzone-file" type="file" name="file" accept=".xls,.xlsx" class="d-none" required />
+                                <p id="salle-file-name" class="mt-2 text-sm text-center fw-bold text-primary"></p>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info d-flex align-items-start" role="alert">
+                        <i class="mt-1 fas fa-info-circle me-2"></i>
+                        <div>
+                            <h6 class="alert-heading">Format requis</h6>
+                            <p>La première ligne de votre fichier Excel doit contenir les en-têtes de colonnes.</p>
+                            <div class="mb-2 row g-2">
+                                <div class="col-md-6">
+                                    <div class="p-2 border rounded bg-light">
+                                        <strong>Colonnes obligatoires:</strong>
+                                        <ul class="mb-0 list-unstyled ps-3">
+                                            <li><i class="fas fa-check-circle text-success me-1"></i><strong>nom</strong></li>
+                                            <li><i class="fas fa-check-circle text-success me-1"></i><strong>capacite</strong></li>
+                                            <li><i class="fas fa-check-circle text-success me-1"></i><strong>campus</strong> (nom exact)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-2 border rounded bg-light">
+                                        <strong>Colonnes optionnelles:</strong>
+                                        <ul class="mb-0 list-unstyled ps-3">
+                                            <li><i class="fas fa-info-circle text-info me-1"></i>statut</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="mb-0"><strong>Note:</strong> Le système est flexible et tente de reconnaître les variations de noms de colonnes (ex: 'Capacité', 'capacity', 'nb_places').</p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning" role="alert">
+                         <h6 class="alert-heading">Exemple de format:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm" style="font-size: 0.8rem;">
+                                <thead>
+                                    <tr>
+                                        <th>nom</th>
+                                        <th>capacite</th>
+                                        <th>campus</th>
+                                        <th>statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Amphi 300</td>
+                                        <td>300</td>
+                                        <td>Campus Principal</td>
+                                        <td>Disponible</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Salle TD 101</td>
+                                        <td>50</td>
+                                        <td>Campus Annexe</td>
+                                        <td>En maintenance</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-enhanced">
+                    <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary-enhanced btn-enhanced">
+                        <i class="fas fa-file-import me-2"></i>Importer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- Modal d'exportation des salles -->
+<div class="modal fade" id="exportSalleModal" tabindex="-1" aria-labelledby="exportSalleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content modal-content-enhanced">
+            <div class="modal-header modal-header-enhanced">
+                <h5 class="modal-title" id="exportSalleModalLabel">
+                    <i class="fas fa-file-export me-2"></i>Exporter les salles
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body modal-body-enhanced">
+                <p class="mb-3">Choisissez le format d'exportation pour l'inventaire des salles :</p>
+                
+                <div class="list-group">
+                    <!-- Option PDF -->
+                    <a href="{% url 'theme:exporter_salles_pdf' %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <i class="fas fa-file-pdf fa-2x text-danger"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Format PDF</h6>
+                                <small class="text-muted">Inventaire complet avec mise en page professionnelle.</small>
+                            </div>
+                        </div>
+                        <i class="fas fa-download text-primary"></i>
+                    </a>
+                </div>
+                
+                <div class="mt-4 alert alert-info" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Contenu du document</h6>
+                    <ul class="mb-0" style="font-size: 0.9rem;">
+                        <li>Liste complète de toutes les salles</li>
+                        <li>Types et capacités des salles</li>
+                        <li>Statut de disponibilité</li>
+                        <li>Répartition par campus</li>
+                        <li>Statistiques récapitulatives</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer-enhanced">
+                <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Variables globales pour la pagination
+let allSalles = [];
+let filteredSalles = [];
+let currentPage = 1;
+const itemsPerPage = 10; // Nombre d'éléments par page
+
+// Données Django passées au JavaScript
+const salleData = [
+    {% for s in salle %}
+    {
+        id: {{ s.id }},
+        nom: "{{ s.nom|escapejs }}",
+        capacite: {{ s.capacite }},
+        campus: "{{ s.campus.nom|escapejs }}",
+        statut: "{{ s.get_statut_display|escapejs }}",
+        statut_value: "{{ s.statut }}",
+        updated_at: "{{ s.updated_at|date:'d/m/Y H:i'|escapejs }}",
+    },
+    {% endfor %}
+];
+
+// Initialisation au chargement de la page
+document.addEventListener('DOMContentLoaded', function() {
+    allSalles = salleData;
+    filteredSalles = [...allSalles];
+    updateDisplay();
+    initializeAnimations();
+});
+
+// Fonction principale pour mettre à jour l'affichage
+function updateDisplay() {
+    const totalItems = filteredSalles.length;
+    const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+    currentPage = Math.min(currentPage, totalPages) || 1;
+    
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+    const currentItems = filteredSalles.slice(startIndex, endIndex);
+    
+    updateTable(currentItems);
+    updatePaginationInfo(startIndex + 1, endIndex, totalItems);
+    updatePaginationControls(totalPages);
+}
+
+// Fonction pour mettre à jour le tableau
+function updateTable(items) {
+    const tbody = document.getElementById('table-body');
+    tbody.innerHTML = '';
+    
+    if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-muted"><i class="fas fa-search me-2"></i>Aucune salle trouvée.</td></tr>';
+        return;
+    }
+    
+    items.forEach(salle => {
+        const row = createTableRow(salle);
+        tbody.appendChild(row);
+    });
+    
+    // Animation d'apparition des lignes
+    setTimeout(() => {
+        document.querySelectorAll('.animate-on-scroll').forEach(el => {
+            el.classList.add('visible');
+        });
+    }, 50);
+}
+
+// Fonction pour créer une ligne de tableau
+function createTableRow(salle) {
+    const row = document.createElement('tr');
+    row.className = 'animate-on-scroll';
+    
+    // Déterminer la couleur du badge de statut
+    let statutBadgeClass = 'bg-success';
+    if (salle.statut_value === 'INDISPONIBLE') {
+        statutBadgeClass = 'bg-danger';
+    } else if (salle.statut_value === 'MAINTENANCE') {
+        statutBadgeClass = 'bg-warning';
+    } else if (salle.statut_value === 'RESERVEE') {
+        statutBadgeClass = 'bg-primary';
+    }
+    
+    row.innerHTML = `
+        <th scope="row">${salle.id}</th>
+        <td><strong>${salle.nom}</strong></td>
+        <td><strong>${salle.capacite}</strong></td>
+        <td><strong>${salle.campus}</strong></td>
+        <td><span class="badge ${statutBadgeClass}">${salle.statut}</span></td>
+        <td><small class="text-muted">${salle.updated_at}</small></td>
+        <td>
+            <button class="action-btn btn-success-enhanced" data-bs-toggle="modal" data-bs-target="#updatesalleModal_${salle.id}" title="Modifier">
+                <i class="fa-regular fa-pen-to-square"></i>
+            </button>
+            <button class="action-btn btn-danger-enhanced" data-bs-toggle="modal" data-bs-target="#deletesalleModal_${salle.id}" title="Supprimer">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </td>
+    `;
+    return row;
+}
+
+// Fonctions de pagination
+function updatePaginationInfo(start, end, total) {
+    const info = document.getElementById('pagination-info');
+    if (total === 0) {
+        info.textContent = 'Aucune salle trouvée';
+    } else {
+        info.textContent = `Affichage de ${start} à ${end} sur ${total} salle${total > 1 ? 's' : ''}`;
+    }
+}
+
+function updatePaginationControls(totalPages) {
+    const pageInput = document.getElementById('page-input');
+    const totalPagesSpan = document.getElementById('total-pages');
+    
+    totalPagesSpan.textContent = totalPages > 0 ? totalPages : 1;
+    pageInput.value = currentPage;
+    pageInput.max = totalPages > 0 ? totalPages : 1;
+    
+    // Désactiver/activer les boutons selon la page actuelle
+    document.getElementById('first-btn').disabled = currentPage === 1 || totalPages === 0;
+    document.getElementById('prev-btn').disabled = currentPage === 1 || totalPages === 0;
+    document.getElementById('next-btn').disabled = currentPage === totalPages || totalPages === 0;
+    document.getElementById('last-btn').disabled = currentPage === totalPages || totalPages === 0;
+}
+
+// Fonctions de navigation
+function nextPage() {
+    const totalPages = Math.ceil(filteredSalles.length / itemsPerPage);
+    if (currentPage < totalPages) {
+        currentPage++;
+        updateDisplay();
+    }
+}
+
+function previousPage() {
+    if (currentPage > 1) {
+        currentPage--;
+        updateDisplay();
+    }
+}
+
+function goToPage(page) {
+    const totalPages = Math.ceil(filteredSalles.length / itemsPerPage);
+    if (page >= 1 && page <= totalPages) {
+        currentPage = page;
+        updateDisplay();
+    }
+}
+
+function goToLastPage() {
+    const totalPages = Math.ceil(filteredSalles.length / itemsPerPage);
+    if (totalPages > 0) {
+        currentPage = totalPages;
+        updateDisplay();
+    }
+}
+
+function goToInputPage() {
+    const pageInput = document.getElementById('page-input');
+    const page = parseInt(pageInput.value);
+    if (!isNaN(page)) {
+        goToPage(page);
+    }
+}
+
+function handlePageInputKeypress(event) {
+    if (event.key === 'Enter') {
+        goToInputPage();
+    }
+}
+
+// Fonction de recherche/filtrage
+function filterTable() {
+    const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+    
+    if (searchTerm === '') {
+        filteredSalles = [...allSalles];
+    } else {
+        filteredSalles = allSalles.filter(salle => {
+            return salle.nom.toLowerCase().includes(searchTerm) ||
+                   salle.capacite.toString().toLowerCase().includes(searchTerm) ||
+                   salle.campus.toLowerCase().includes(searchTerm) ||
+                   salle.statut.toLowerCase().includes(searchTerm) ||
+                   salle.updated_at.toLowerCase().includes(searchTerm);
+        });
+    }
+    
+    currentPage = 1; // Revenir à la première page après filtrage
+    updateDisplay();
+}
+
+// Fonction pour effacer la recherche
+function clearSearch() {
+    document.getElementById('search-input').value = '';
+    filteredSalles = [...allSalles];
+    currentPage = 1;
+    updateDisplay();
+}
+
+// Fonctions d'affichage du chargement (supprimées pour une pagination instantanée)
+
+// Initialisation des animations
+function initializeAnimations() {
+    // Observer pour les animations au scroll
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, {
+        threshold: 0.1
+    });
+
+    // Observer tous les éléments avec la classe animate-on-scroll
+    document.querySelectorAll('.animate-on-scroll').forEach(el => {
+        observer.observe(el);
+    });
+}
+
+// Gestion des événements de redimensionnement
+window.addEventListener('resize', function() {
+    // Réajuster l'affichage si nécessaire
+    updateDisplay();
+});
+
+// Fonction utilitaire pour débouncer la recherche
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Appliquer le debounce à la fonction de recherche
+const debouncedFilter = debounce(filterTable, 300);
+
+// Remplacer l'événement oninput par un event listener avec debounce
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+        searchInput.removeAttribute('onkeyup');
+        searchInput.addEventListener('input', debouncedFilter);
+    }
+});
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestionnaire pour le modal d'importation de salles
+    const salleDropzoneFile = document.getElementById('salle-dropzone-file');
+    const salleFileName = document.getElementById('salle-file-name');
+    
+    if (salleDropzoneFile) {
+        salleDropzoneFile.addEventListener('change', function(event) {
+            if (this.files && this.files.length > 0) {
+                salleFileName.textContent = this.files[0].name;
+                
+                // Vérifier si le nom du fichier est correct
+                const fileName = this.files[0].name.toLowerCase();
+                if (!fileName.startsWith('salles.') || 
+                    (!fileName.endsWith('.xls') && !fileName.endsWith('.xlsx'))) {
+                    salleFileName.innerHTML = '<span class="text-red-600">' + this.files[0].name + 
+                                              '</span><br><small class="text-red-500">Le fichier doit s\'appeler "salles.xlsx"</small>';
+                }
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

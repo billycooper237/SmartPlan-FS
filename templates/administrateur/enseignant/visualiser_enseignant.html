@@ -1,0 +1,2776 @@
+{% extends 'administrateur/base_simple.html' %}
+
+{% load static %}
+
+{% block title %}Visualisation des enseignants - Smart Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Variables CSS pour la cohérence des couleurs */
+:root {
+    --primary-gradient: linear-gradient(180deg, #0a1f35 0%, #154169 50%, #0f2d4a 100%);
+    --primary-color: #154169;
+    --primary-dark: #0a1f35;
+    --accent-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --light-bg: #f8f9fc;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes float {
+    0%, 100% { 
+        transform: translateY(0px) rotate(0deg); 
+        opacity: 0.5; 
+    }
+    50% { 
+        transform: translateY(-20px) rotate(180deg); 
+        opacity: 1; 
+    }
+}
+
+/* Page container */
+.page-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 1rem 0;
+}
+
+/* Page heading amélioré */
+.page-heading {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.page-heading::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1 )"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.page-heading h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 1;
+}
+
+/* Messages d'alerte améliorés */
+.alert-enhanced {
+    border: none;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 0.5rem 0;
+    box-shadow: var(--shadow-light);
+    animation: slideInLeft 0.6s ease-out;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left: 4px solid var(--accent-color);
+}
+
+/* Cards statistiques améliorées */
+.stats-card {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+    border: none;
+}
+
+.stats-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-heavy);
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--primary-gradient);
+}
+
+.stats-card.primary::before {
+    background: var(--primary-gradient);
+}
+
+.stats-card.success::before {
+    background: linear-gradient(90deg, #28a745, #20c997);
+}
+
+.stats-card .card-icon {
+    font-size: 2rem;
+    opacity: 0.8;
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover .card-icon {
+    transform: scale(1.1);
+    animation: pulse 1s infinite;
+}
+
+.stats-number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0.3rem 0;
+}
+
+.stats-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+/* Container principal amélioré */
+.main-container {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: var(--shadow-medium);
+    margin-top: 1.5rem;
+    animation: fadeInUp 1s ease-out;
+    position: relative;
+}
+
+.main-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--primary-gradient);
+    border-radius: 20px 20px 0 0;
+}
+
+/* En-tête de section */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #f1f3f4;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+/* Boutons améliorés */
+.btn-enhanced {
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+    border: none;
+    position: relative;
+    overflow: hidden;
+    font-size: 0.85rem;
+}
+
+.btn-enhanced::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-enhanced:hover::before {
+    left: 100%;
+}
+
+.btn-primary-enhanced {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 4px 15px rgba(21, 65, 105, 0.3);
+}
+
+.btn-primary-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(21, 65, 105, 0.4);
+}
+
+.btn-success-enhanced {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+.btn-danger-enhanced {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+}
+
+.btn-danger-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+}
+
+.btn-warning-enhanced {
+    background: linear-gradient(135deg, #ffc107, #fd7e14);
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+}
+
+.btn-warning-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+}
+
+/* Formulaire de recherche amélioré */
+.search-container {
+    background: #f8f9fc;
+    border-radius: 10px;
+    padding: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.search-input {
+    border: none;
+    background: white;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    flex: 1;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    min-width: 0; /* Permet au flex item de se rétrécir */
+}
+
+.search-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(21, 65, 105, 0.2);
+    transform: scale(1.02);
+}
+
+/* Conteneur responsive pour le tableau */
+.table-responsive-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 1.5rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow-light);
+    pointer-events: auto; /* S'assure que les événements de la souris sont capturés */
+}
+
+/* Tableau amélioré */
+.table-enhanced {
+    border: none;
+    width: 100%;
+    min-width: 1000px; /* Largeur minimale pour éviter la compression excessive */
+    margin-bottom: 0;
+}
+
+/* En-tête du tableau avec dégradé */
+.table-enhanced thead th {
+    background: var(--primary-gradient) !important;
+    color: white !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem 0.75rem;
+    border: none;
+    position: relative;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    font-size: 0.85rem; /* Empêche le retour à la ligne dans les en-têtes */
+}
+
+.table-enhanced thead th::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.table-enhanced tbody tr {
+    transition: all 0.3s ease;
+    border: none;
+    background: white;
+}
+
+.table-enhanced tbody tr:hover {
+    background: linear-gradient(135deg, #f8f9fc 0%, #e9ecef 100%);
+    transform: scale(1.01);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.table-enhanced tbody td {
+    padding: 1rem 0.75rem;
+    border: none;
+    border-bottom: 1px solid #f1f3f4;
+    vertical-align: middle;
+    font-weight: 500;
+    font-size: 0.9rem;
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+.table-enhanced tbody th {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    color: var(--primary-color);
+    font-weight: 700;
+    padding: 1rem 0.75rem;
+    border: none;
+    border-bottom: 1px solid #f1f3f4;
+    font-size: 0.9rem;
+}
+
+/* Boutons d'action dans le tableau */
+.action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0.2rem;
+    transition: all 0.3s ease;
+    border: none;
+    font-size: 0.8rem;
+}
+
+.action-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Styles pour la pagination */
+.pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: #f8f9fc;
+    border-radius: 10px;
+    box-shadow: var(--shadow-light);
+    pointer-events: auto; /* S'assure que les événements de la souris sont capturés */
+}
+
+.pagination-info {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.pagination-btn {
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer !important;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    z-index: 10; /* Assure que le bouton est au-dessus des autres éléments */
+}
+
+.pagination-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(21, 65, 105, 0.3);
+}
+
+.pagination-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.pagination-btn:disabled:hover {
+    transform: translateY(0px); /* Pas de translation */
+    box-shadow: none; /* Pas d'ombre */
+    opacity: 0.8; /* Légèrement plus opaque pour montrer une interaction */
+}
+
+.page-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 1rem;
+}
+
+.page-input {
+    width: 60px;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.page-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(21, 65, 105, 0.1);
+}
+.bg-pink {
+    background-color: #653f51ff !important;
+    color: white;
+}
+
+.bg-available {
+    background-color: #28a745 !important;
+    color: white;
+}
+
+.bg-unavailable {
+    background-color: #dc3545 !important;
+    color: white;
+}
+
+/* Indicateur de chargement */
+.loading-indicator {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 0.5rem;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Modales améliorées */
+.modal-content-enhanced {
+    border-radius: 15px;
+    border: none;
+    box-shadow: var(--shadow-heavy);
+    overflow: hidden;
+}
+
+.modal-header-enhanced {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border: none;
+}
+
+.modal-header-enhanced .modal-title {
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.modal-body-enhanced {
+    padding: 1.5rem;
+}
+
+.modal-footer-enhanced {
+    padding: 1rem 1.5rem;
+    border: none;
+    background: #f8f9fc;
+}
+
+/* Formulaires améliorés */
+.form-group-enhanced {
+    margin-bottom: 1rem;
+}
+
+.form-label-enhanced {
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.4rem;
+    display: block;
+    font-size: 0.9rem;
+}
+
+.form-control-enhanced {
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    transition: all 0.3s ease;
+    background: white;
+    font-size: 0.9rem;
+    width: 100%;
+}
+
+.form-control-enhanced:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(21, 65, 105, 0.1);
+    outline: none;
+}
+
+.password-strength-meter {
+    height: 5px;
+    margin-top: 5px;
+    background-color: #eee;
+    border-radius: 3px;
+}
+
+.password-strength-meter-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.password-strength-text {
+    font-size: 0.8rem;
+    margin-top: 5px;
+}
+
+/* Styles pour les boutons d'exportation */
+.export-option {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 8px;
+    background: #f8f9fc;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    margin-bottom: 0.5rem;
+    border: 1px solid #e9ecef;
+}
+
+.export-option:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-light);
+}
+
+.export-option:hover .export-icon {
+    color: white;
+}
+
+.export-icon {
+    font-size: 1.5rem;
+    margin-right: 1rem;
+    color: var(--primary-color);
+}
+
+.export-text {
+    flex: 1;
+}
+
+.export-text h6 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.export-text p {
+    margin: 0;
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+/* Styles pour l'importation */
+.import-option {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 8px;
+    background: #f8f9fc;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    margin-bottom: 0.5rem;
+    border: 1px solid #e9ecef;
+}
+
+.import-option:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-light);
+}
+
+.import-option:hover .import-icon {
+    color: white;
+}
+
+.import-icon {
+    font-size: 1.5rem;
+    margin-right: 1rem;
+    color: var(--primary-color);
+}
+
+.import-text {
+    flex: 1;
+}
+
+.import-text h6 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.import-text p {
+    margin: 0;
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+/* Styles spécifiques au modal d'importation */
+.import-dropzone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.import-dropzone-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 160px; /* h-40 */
+    padding: 1rem;
+    color: var(--primary-color); /* text-blue-600 */
+    transition: all 0.3s ease;
+    border: 2px dashed #a0c4ff; /* border-blue-400 */
+    border-radius: 1rem; /* rounded-2xl */
+    background-color: #f9fafb; /* bg-gray-50 */
+    cursor: pointer;
+}
+
+.import-dropzone-label:hover {
+    background-color: #f3f4f6; /* hover:bg-gray-100 */
+    color: var(--primary-dark); /* hover:text-blue-700 */
+}
+
+.import-dropzone-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 0.5rem; /* pt-2 */
+    padding-bottom: 0.75rem; /* pb-3 */
+}
+
+.import-dropzone-icon {
+    width: 2rem; /* w-8 */
+    height: 2rem; /* h-8 */
+    margin-bottom: 0.5rem; /* mb-2 */
+}
+
+.import-dropzone-text {
+    margin-bottom: 0.25rem; /* mb-1 */
+    font-weight: 600; /* font-semibold */
+    color: var(--primary-color); /* text-blue-600 */
+}
+
+.import-dropzone-subtext {
+    font-size: 0.75rem; /* text-xs */
+    color: var(--text-muted); /* text-blue-500 */
+}
+
+.import-file-name {
+    margin-top: 0.5rem; /* mt-2 */
+    font-size: 0.875rem; /* text-sm */
+    font-weight: 700; /* font-bold */
+    text-align: center;
+    color: var(--primary-color); /* text-blue-500 */
+}
+
+.import-info-box {
+    padding: 0.75rem; /* p-3 */
+    margin-bottom: 0.75rem; /* mb-3 */
+    border-radius: 0.5rem; /* rounded-lg */
+}
+
+.import-info-box.info-blue {
+    border: 1px solid #a0c4ff; /* border-blue-200 */
+    background-color: #e0f2fe; /* bg-blue-50 */
+}
+
+.import-info-box.info-yellow {
+    border: 1px solid #ffe082; /* border-yellow-200 */
+    background-color: #fffde7; /* bg-yellow-50 */
+}
+
+.import-info-icon {
+    margin-top: 0.25rem; /* mt-1 */
+    margin-right: 0.5rem; /* me-2 */
+    font-size: 1.1rem;
+}
+
+.import-info-box.info-blue .import-info-icon {
+    color: var(--primary-color); /* text-blue-600 */
+}
+
+.import-info-box.info-yellow .import-info-icon {
+    color: var(--warning-color); /* text-yellow-600 */
+}
+
+.import-info-title {
+    font-weight: 700; /* font-bold */
+}
+
+.import-info-box.info-blue .import-info-title {
+    color: var(--primary-dark); /* text-blue-800 */
+}
+
+.import-info-box.info-yellow .import-info-title {
+    color: #e65100; /* text-yellow-800 (a darker orange/brown for contrast) */
+}
+
+.import-info-text {
+    margin-bottom: 0.5rem; /* mb-2 */
+    color: var(--text-dark); /* text-blue-700 */
+}
+
+.import-format-card {
+    padding: 0.5rem; /* p-2 */
+    background-color: var(--white); /* bg-white */
+    border: 1px solid #e9ecef; /* border */
+    border-radius: 0.25rem; /* rounded */
+}
+
+.import-format-list {
+    font-size: 0.875rem; /* text-sm */
+    list-style: disc;
+    padding-left: 1rem; /* ps-4 */
+}
+
+.import-example-table {
+    min-width: 100%; /* min-w-full */
+    font-size: 0.875rem; /* text-sm */
+    background-color: var(--white); /* bg-white */
+    border: 1px solid #dee2e6; /* border border-gray-300 */
+}
+
+.import-example-table thead th {
+    padding: 0.5rem 0.75rem; /* px-2 py-1 */
+    font-weight: 600; /* font-semibold */
+    border: 1px solid #dee2e6; /* border border-gray-300 */
+}
+
+.import-example-table tbody td {
+    padding: 0.5rem 0.75rem; /* px-2 py-1 */
+    border: 1px solid #dee2e6; /* border border-gray-300 */
+}
+
+.import-example-table .bg-light {
+    background-color: #f8f9fa; /* bg-gray-100 or bg-gray-50 */
+}
+.loading-spinner-small {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.info-item {
+    margin-bottom: 1rem;
+}
+
+.info-item label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.info-item p {
+    margin: 0;
+    font-weight: 500;
+}
+
+.avatar-placeholder {
+    transition: all 0.3s ease;
+}
+
+.avatar-placeholder:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive design for import modal */
+@media (max-width: 768px) {
+    .import-dropzone-label {
+        height: 140px;
+    }
+    .import-dropzone-icon {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+    .import-dropzone-text {
+        font-size: 0.9rem;
+    }
+    .import-dropzone-subtext {
+        font-size: 0.7rem;
+    }
+    .import-info-box {
+        padding: 0.5rem;
+    }
+    .import-info-icon {
+        font-size: 1rem;
+    }
+    .import-info-title {
+        font-size: 0.9rem;
+    }
+    .import-info-text {
+        font-size: 0.8rem;
+    }
+    .import-format-list {
+        font-size: 0.8rem;
+    }
+    .import-example-table {
+        font-size: 0.8rem;
+    }
+    .import-example-table thead th,
+    .import-example-table tbody td {
+        padding: 0.4rem 0.6rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .import-dropzone-label {
+        height: 120px;
+    }
+    .import-dropzone-icon {
+        width: 1.2rem;
+        height: 1.2rem;
+    }
+    .import-dropzone-text {
+        font-size: 0.8rem;
+    }
+    .import-dropzone-subtext {
+        font-size: 0.65rem;
+    }
+    .import-info-box {
+        padding: 0.4rem;
+    }
+    .import-info-icon {
+        font-size: 0.9rem;
+    }
+    .import-info-title {
+        font-size: 0.8rem;
+    }
+    .import-info-text {
+        font-size: 0.75rem;
+    }
+    .import-format-list {
+        font-size: 0.75rem;
+    }
+    .import-example-table {
+        font-size: 0.75rem;
+    }
+    .import-example-table thead th,
+    .import-example-table tbody td {
+        padding: 0.3rem 0.5rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .import-dropzone-label {
+        height: 100px;
+    }
+    .import-dropzone-icon {
+        width: 1rem;
+        height: 1rem;
+    }
+    .import-dropzone-text {
+        font-size: 0.7rem;
+    }
+    .import-dropzone-subtext {
+        font-size: 0.6rem;
+    }
+    .import-info-box {
+        padding: 0.3rem;
+    }
+    .import-info-icon {
+        font-size: 0.8rem;
+    }
+    .import-info-title {
+        font-size: 0.7rem;
+    }
+    .import-info-text {
+        font-size: 0.7rem;
+    }
+    .import-format-list {
+        font-size: 0.7rem;
+    }
+    .import-example-table {
+        font-size: 0.7rem;
+    }
+    .import-example-table thead th,
+    .import-example-table tbody td {
+        padding: 0.2rem 0.4rem;
+    }
+}
+
+/* Responsive design */
+@media (max-width: 1200px) {
+    .table-enhanced {
+        min-width: 700px;
+    }
+}
+
+@media (max-width: 992px) {
+    .table-enhanced {
+        min-width: 600px;
+        font-size: 0.85rem;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.75rem 0.5rem;
+    }
+    
+    .pagination-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .pagination-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .page-heading h3 {
+        font-size: 1.5rem;
+    }
+    
+    .main-container {
+        padding: 1rem;
+        margin: 0.5rem;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+    }
+    
+    .search-container {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .table-enhanced {
+        font-size: 0.8rem;
+        min-width: 400px;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.5rem 0.4rem;
+        font-size: 0.75rem;
+    }
+    
+    .stats-card {
+        margin-bottom: 0.75rem;
+        padding: 1rem;
+    }
+    
+    .stats-number {
+        font-size: 1.5rem;
+    }
+    
+    .stats-label {
+        font-size: 0.75rem;
+    }
+    
+    .action-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 0.7rem;
+        margin: 0 0.1rem;
+    }
+    
+    .pagination-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+    }
+    
+    .page-input {
+        width: 50px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-container {
+        padding: 0.5rem 0;
+    }
+    
+    .page-heading {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .page-heading h3 {
+        font-size: 1.3rem;
+    }
+    
+    .main-container {
+        padding: 0.75rem;
+        margin: 0.25rem;
+    }
+    
+    .table-enhanced {
+        min-width: 350px;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.4rem 0.3rem;
+        font-size: 0.7rem;
+    }
+    
+    .btn-enhanced {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+    }
+    
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+    
+    .modal-body-enhanced {
+        padding: 1rem;
+    }
+    
+    /* Optimisation spéciale pour la recherche sur très petits écrans */
+    .search-container {
+        padding: 0.5rem;
+        gap: 0.4rem;
+    }
+    
+    .search-input {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8rem;
+    }
+    
+    .btn-enhanced {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .pagination-controls {
+        gap: 0.3rem;
+    }
+    
+    .pagination-btn {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.75rem;
+    }
+}
+
+/* Media query spéciale pour les très petits écrans (Galaxy Z Fold 5 et similaires) */
+@media (max-width: 360px) {
+    .container {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+    
+    .page-heading {
+        padding: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .page-heading h3 {
+        font-size: 1.1rem;
+    }
+    
+    .main-container {
+        padding: 0.5rem;
+        margin: 0.1rem;
+    }
+    
+    .section-header {
+        gap: 0.5rem;
+    }
+    
+    .section-title {
+        font-size: 1.2rem;
+    }
+    
+    /* Optimisation critique pour la recherche */
+    .search-container {
+        padding: 0.4rem;
+        gap: 0.3rem;
+        flex-direction: column;
+    }
+    
+    .search-input {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.75rem;
+        border-radius: 6px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    
+    .btn-enhanced {
+        font-size: 0.7rem;
+        padding: 0.35rem 0.6rem;
+        width: 100%;
+        text-align: center;
+        border-radius: 6px;
+    }
+    
+    /* Tableau ultra-compact */
+    .table-enhanced {
+        min-width: 300px;
+        font-size: 0.65rem;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.3rem 0.2rem;
+        font-size: 0.65rem;
+    }
+    
+    .action-btn {
+        width: 24px;
+        height: 24px;
+        font-size: 0.6rem;
+        margin: 0 0.05rem;
+    }
+    
+    /* Cards statistiques ultra-compactes */
+    .stats-card {
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stats-number {
+        font-size: 1.2rem;
+    }
+    
+    .stats-label {
+        font-size: 0.65rem;
+    }
+    
+    .card-icon {
+        font-size: 1.5rem !important;
+    }
+    
+    /* Modales optimisées */
+    .modal-dialog {
+        margin: 0.25rem;
+    }
+    
+    .modal-header-enhanced {
+        padding: 1rem;
+    }
+    
+    .modal-body-enhanced {
+        padding: 0.75rem;
+    }
+    
+    .modal-footer-enhanced {
+        padding: 0.75rem;
+    }
+    
+    .modal-title {
+        font-size: 1rem !important;
+    }
+    
+    .form-control-enhanced {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8rem;
+    }
+    
+    .form-label-enhanced {
+        font-size: 0.8rem;
+    }
+    
+    /* Pagination ultra-compacte */
+    .pagination-container {
+        padding: 0.75rem;
+        gap: 0.75rem;
+    }
+    
+    .pagination-btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.7rem;
+    }
+    
+    .page-input {
+        width: 40px;
+        padding: 0.25rem 0.4rem;
+        font-size: 0.7rem;
+    }
+    
+    .pagination-info {
+        font-size: 0.75rem;
+        text-align: center;
+    }
+}
+
+/* Media query pour les écrans extrêmement petits (moins de 320px) */
+@media (max-width: 320px) {
+    .page-heading h3 {
+        font-size: 1rem;
+    }
+    
+    .section-title {
+        font-size: 1.1rem;
+    }
+    
+    .search-input {
+        font-size: 0.7rem;
+        padding: 0.3rem 0.4rem;
+    }
+    
+    .btn-enhanced {
+        font-size: 0.65rem;
+        padding: 0.3rem 0.5rem;
+    }
+    
+    .table-enhanced {
+        min-width: 280px;
+        font-size: 0.6rem;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.25rem 0.15rem;
+        font-size: 0.6rem;
+    }
+    
+    .action-btn {
+        width: 22px;
+        height: 22px;
+        font-size: 0.55rem;
+    }
+    
+    .pagination-btn {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.65rem;
+    }
+    
+    .page-input {
+        width: 35px;
+        padding: 0.2rem 0.3rem;
+        font-size: 0.65rem;
+    }
+}
+
+/* Animations d'entrée pour les éléments */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+}
+
+.animate-on-scroll.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Indicateur de scroll horizontal pour mobile */
+.table-responsive-wrapper::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(45deg, transparent 50%, rgba(21, 65, 105, 0.3) 50%);
+    border-radius: 0 0 12px 0;
+    pointer-events: none;
+}
+
+@media (min-width: 769px) {
+    .table-responsive-wrapper::after {
+        display: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Page Heading -->
+    <div class="container">
+        <div class="page-heading">
+            <h3>Visualisation des Enseignants</h3>
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert-enhanced">
+                    <i class="fas fa-check-circle me-2"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Content Row -->
+        <div class="row">
+            <!-- Total enseignants Card -->
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card primary">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-primary">
+                                Total enseignants
+                            </div>
+                            <div class="stats-number">{{ total_enseignants }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chalkboard-teacher card-icon text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enseignants masculins Card -->
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card success">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-success">Masculin</div>
+                            <div class="stats-number">{{ enseignants_masculins|default:0 }}</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-male card-icon text-success"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enseignants féminins Card -->
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card primary">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-primary">
+                                Féminin
+                            </div>
+                            <div class="stats-number">{{ enseignants_feminins|default:0 }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-female card-icon text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enseignants disponibles Card -->
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card success">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-success">Disponibles</div>
+                            <div class="stats-number">{{ enseignants_disponibles|default:0 }}</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-check-circle card-icon text-success"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div class="section-header">
+                <h4 class="section-title">Liste des enseignants</h4>
+                <div class="gap-2 d-flex">
+                    <button class="btn btn-warning-enhanced btn-enhanced" data-bs-toggle="modal" data-bs-target="#importEnseignantModal">
+                        <i class="fas fa-upload me-2"></i>Importer
+                    </button>
+                    <button class="btn btn-primary-enhanced btn-enhanced" data-bs-toggle="modal" data-bs-target="#exportEnseignantsModal">
+                        <i class="fas fa-download me-2"></i>Exporter
+                    </button>
+                    <button class="btn btn-success-enhanced btn-enhanced" data-bs-toggle="modal" data-bs-target="#addEnseignantModal">
+                        <i class="fas fa-plus me-2"></i>Ajouter
+                    </button>
+                </div>
+            </div>
+           
+            <div class="search-container">
+                <form method="post" class="d-flex w-100" id="search-form">
+                    {% csrf_token %}
+                    <input type="search" name="query" id="search-input" class="search-input" placeholder="Rechercher un enseignant..." value="{{ search_query }}">
+                    <button class="btn btn-success-enhanced btn-enhanced" name="search">
+                        <i class="fas fa-search me-2"></i>Rechercher
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Indicateur de chargement -->
+            <div class="loading-indicator" id="loading-indicator">
+                <div class="loading-spinner"></div>
+                Chargement...
+            </div>
+            
+            <div class="table-responsive-wrapper">
+                <table class="table table-enhanced" id="enseignants-table">
+                    <thead>
+                        <tr>
+                            <th scope="col"><i class="fas fa-hashtag me-2"></i>ID</th>
+                            <th scope="col"><i class="fas fa-user me-2"></i>Nom</th>
+                            <th scope="col"><i class="fas fa-user me-2"></i>Prénom</th>
+                            <th scope="col"><i class="fas fa-envelope me-2"></i>Email</th>
+                            <th scope="col"><i class="fas fa-clock me-2"></i>Disponibilité</th>
+                            <th scope="col"><i class="fas fa-graduation-cap me-2"></i>Spécialité</th>
+                            <th scope="col"><i class="fas fa-venus-mars me-2"></i>Sexe</th>
+                            <th scope="col"><i class="fas fa-cogs me-2"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Les données seront insérées ici par JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Contrôles de pagination -->
+            <div class="pagination-container">
+                <div class="pagination-info">
+                    <span id="pagination-info">Affichage de 0 à 0 sur 0 enseignant</span>
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="first-btn" onclick="goToPage(1)">
+                        <i class="fas fa-angle-double-left"></i>
+                        Premier
+                    </button>
+                    <button class="pagination-btn" id="prev-btn" onclick="previousPage()">
+                        <i class="fas fa-angle-left"></i>
+                        Précédent
+                    </button>
+                    <div class="page-selector">
+                        <span>Page</span>
+                        <input type="number" id="page-input" class="page-input" min="1" onchange="goToInputPage()" onkeypress="handlePageInputKeypress(event)">
+                        <span>sur <span id="total-pages">1</span></span>
+                    </div>
+                    <button class="pagination-btn" id="next-btn" onclick="nextPage()">
+                        Suivant
+                        <i class="fas fa-angle-right"></i>
+                    </button>
+                    <button class="pagination-btn" id="last-btn" onclick="goToLastPage()">
+                        Dernier
+                        <i class="fas fa-angle-double-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour ajouter un enseignant -->
+<div class="modal fade" id="addEnseignantModal" tabindex="-1" aria-labelledby="addEnseignantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content modal-content-enhanced">
+            <div class="modal-header modal-header-enhanced">
+                <h1 class="modal-title fs-5" id="addEnseignantModalLabel">
+                    <i class="fas fa-plus-circle me-2"></i>Ajouter un enseignant
+                </h1>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" id="add-enseignant-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                <div class="modal-body modal-body-enhanced">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="add-nom">Nom *</label>
+                                <input type="text" class="form-control-enhanced" id="add-nom" name="nom" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="add-prenom">Prénom *</label>
+                                <input type="text" class="form-control-enhanced" id="add-prenom" name="prenom" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="add-email">Email *</label>
+                                <input type="email" class="form-control-enhanced" id="add-email" name="email" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="add-specialite">Spécialité *</label>
+                                <input type="text" class="form-control-enhanced" id="add-specialite" name="specialite" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="add-password">Mot de passe *</label>
+                                <input type="password" class="form-control-enhanced" id="add-password" name="password" required>
+                                <div class="password-strength-meter">
+                                    <div id="add-password-strength-meter-fill" class="password-strength-meter-fill" style="width: 0%; background-color: #dc3545;"></div>
+                                </div>
+                                <div id="add-password-strength-text" class="password-strength-text">Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="add-confirm-password">Confirmer le mot de passe *</label>
+                                <input type="password" class="form-control-enhanced" id="add-confirm-password" name="confirm_password" required>
+                                <div id="add-password-match" class="password-strength-text"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="add-sexe">Sexe *</label>
+                                <select class="form-control-enhanced" id="add-sexe" name="sexe" required>
+                                    <option value="">Sélectionner...</option>
+                                    <option value="M">Masculin</option>
+                                    <option value="F">Féminin</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="add-disponibilite">Disponibilité *</label>
+                                <select class="form-control-enhanced" id="add-disponibilite" name="disponibilite" required>
+                                    <option value="">Sélectionner...</option>
+                                    <option value="true">Disponible</option>
+                                    <option value="false">Non disponible</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-enhanced">
+                    <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success-enhanced btn-enhanced" id="add-submit-btn" disabled>
+                        <i class="fas fa-save me-2"></i>Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour modifier un enseignant -->
+<div class="modal fade" id="editEnseignantModal" tabindex="-1" aria-labelledby="editEnseignantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content modal-content-enhanced">
+            <div class="modal-header modal-header-enhanced">
+                <h1 class="modal-title fs-5" id="editEnseignantModalLabel">
+                    <i class="fas fa-edit me-2"></i>Modifier l'enseignant
+                </h1>
+                <button type="button" class="btn-close btn-close-white" onclick="const modalElement = document.getElementById('editEnseignantModal'); if (modalElement) { modalElement.classList.remove('show'); modalElement.style.display = 'none'; modalElement.setAttribute('aria-hidden', 'true'); modalElement.removeAttribute('aria-modal'); modalElement.removeAttribute('role'); document.body.classList.remove('modal-open'); document.body.style.overflow = ''; document.body.style.paddingRight = ''; const backdrop = document.querySelector('.modal-backdrop'); if (backdrop) { backdrop.remove(); } }" aria-label="Close"></button>
+            </div>
+            <form method="post" id="edit-enseignant-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit">
+                <input type="hidden" id="edit-id" name="id">
+                <div class="modal-body modal-body-enhanced">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="edit-nom">Nom *</label>
+                                <input type="text" class="form-control-enhanced" id="edit-nom" name="nom" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="edit-prenom">Prénom *</label>
+                                <input type="text" class="form-control-enhanced" id="edit-prenom" name="prenom" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="edit-email">Email *</label>
+                                <input type="email" class="form-control-enhanced" id="edit-email" name="email" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="edit-specialite">Spécialité *</label>
+                                <input type="text" class="form-control-enhanced" id="edit-specialite" name="specialite" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="edit-password">Nouveau mot de passe (laisser vide pour ne pas changer)</label>
+                                <input type="password" class="form-control-enhanced" id="edit-password" name="password">
+                                <div class="password-strength-meter">
+                                    <div id="edit-password-strength-meter-fill" class="password-strength-meter-fill" style="width: 0%; background-color: #dc3545;"></div>
+                                </div>
+                                <div id="edit-password-strength-text" class="password-strength-text">Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="edit-confirm-password">Confirmer le nouveau mot de passe</label>
+                                <input type="password" class="form-control-enhanced" id="edit-confirm-password" name="confirm_password">
+                                <div id="edit-password-match" class="password-strength-text"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="edit-sexe">Sexe *</label>
+                                <select class="form-control-enhanced" id="edit-sexe" name="sexe" required>
+                                    <option value="">Sélectionner...</option>
+                                    <option value="M">Masculin</option>
+                                    <option value="F">Féminin</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-enhanced">
+                                <label class="form-label-enhanced" for="edit-disponibilite">Disponibilité *</label>
+                                <select class="form-control-enhanced" id="edit-disponibilite" name="disponibilite" required>
+                                    <option value="">Sélectionner...</option>
+                                    <option value="true">Disponible</option>
+                                    <option value="false">Non disponible</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-enhanced">
+                    <button type="button" class="btn btn-secondary btn-enhanced" onclick="const modalElement = document.getElementById('editEnseignantModal'); if (modalElement) { modalElement.classList.remove('show'); modalElement.style.display = 'none'; modalElement.setAttribute('aria-hidden', 'true'); modalElement.removeAttribute('aria-modal'); modalElement.removeAttribute('role'); document.body.classList.remove('modal-open'); document.body.style.overflow = ''; document.body.style.paddingRight = ''; const backdrop = document.querySelector('.modal-backdrop'); if (backdrop) { backdrop.remove(); } }">Annuler</button>
+                    <button type="submit" class="btn btn-success-enhanced btn-enhanced" id="edit-submit-btn">
+                        <i class="fas fa-save me-2"></i>Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modales pour supprimer (générées dynamiquement pour chaque enseignant) -->
+{% for e in enseignants %}
+<!-- Delete enseignant modal -->
+<div class="modal fade" id="deleteEnseignantModal_{{ e.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="deleteEnseignantModalLabel_{{ e.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="id" value="{{ e.id }}">
+            <input type="hidden" name="action" value="delete">
+            <div class="modal-content modal-content-enhanced">
+                <div class="text-white modal-header modal-header-enhanced bg-danger">
+                    <h1 class="modal-title fs-5" id="deleteEnseignantModalLabel_{{ e.id }}">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirmer la suppression
+                    </h1>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="text-center modal-body modal-body-enhanced">
+                    <i class="mb-3 fas fa-user-times fa-3x text-danger"></i>
+                    <p class="fs-5">Êtes-vous sûr de vouloir supprimer cet enseignant ?</p>
+                    <p class="text-muted">Cette action est irréversible.</p>
+                    <div class="alert alert-warning">
+                        <strong>{{ e.get_full_name }}</strong> - {{ e.email }}
+                        {% if e.specialite %}- {{ e.specialite }}{% endif %}
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-enhanced">
+                    <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-danger-enhanced btn-enhanced" name="delete">
+                        <i class="fas fa-trash me-2"></i>Supprimer définitivement
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+<!-- Modal pour voir les détails d'un enseignant -->
+<div class="modal fade" id="viewEnseignantModal" tabindex="-1" aria-labelledby="viewEnseignantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content modal-content-enhanced">
+            <div class="modal-header modal-header-enhanced">
+                <h1 class="modal-title fs-5" id="viewEnseignantModalLabel">
+                    <i class="fas fa-user-graduate me-2"></i>Détails de l'enseignant
+                </h1>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body modal-body-enhanced">
+                <div class="mb-4 row">
+                    <div class="text-center col-md-4">
+                        <div class="mb-3 position-relative">
+                            <div class="avatar-placeholder" id="view-avatar" style="width: 120px; height: 120px; border-radius: 50%; background: var(--primary-gradient); display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 3rem; color: white;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span class="bottom-0 p-2 border border-white position-absolute end-0 bg-available border-3 rounded-circle" id="view-status-indicator"></span>
+                        </div>
+                        <h4 id="view-fullname" class="mb-1"></h4>
+                        <p class="text-muted" id="view-specialite"></p>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <label class="fw-bold">Email:</label>
+                                    <p id="view-email" class="mb-2"></p>
+                                </div>
+                                <div class="info-item">
+                                    <label class="fw-bold">Sexe:</label>
+                                    <p id="view-sexe" class="mb-2"></p>
+                                </div>
+                                <div class="info-item">
+                                    <label class="fw-bold">Date de création:</label>
+                                    <p id="view-date-creation" class="mb-2"></p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-item">
+                                    <label class="fw-bold">Statut:</label>
+                                    <p id="view-disponibilite" class="mb-2"></p>
+                                </div>
+                                <div class="info-item">
+                                    <label class="fw-bold">Dernière modification:</label>
+                                    <p id="view-date-modification" class="mb-2"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+                
+                <h5 class="mb-3"><i class="fas fa-book me-2"></i>Enseignements</h5>
+                <div class="table-responsive-wrapper">
+                    <table class="table table-sm" id="view-enseignements-table">
+                        <thead>
+                            <tr>
+                                <th>UE</th>
+                                <th>Filière</th>
+                                <th>Volume horaire</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody id="view-enseignements-body">
+                            <!-- Les enseignements seront chargés ici -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="no-enseignements" class="py-4 text-center text-muted" style="display: none;">
+                    <i class="mb-2 fas fa-book-open fa-2x"></i>
+                    <p>Aucun enseignement assigné</p>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer-enhanced">
+                <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal d'exportation des enseignants -->
+<div class="modal fade" id="exportEnseignantsModal" tabindex="-1" aria-labelledby="exportEnseignantsModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content modal-content-enhanced">
+      <div class="text-white modal-header modal-header-enhanced">
+        <h5 class="modal-title" id="exportEnseignantsModalLabel">
+          <i class="fas fa-file-export me-2"></i>Exporter la liste des enseignants
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body modal-body-enhanced">
+        <form id="exportEnseignantsForm" method="GET" action="{% url 'theme:exporter_enseignants' %}">
+          <div class="mb-3">
+            <label class="form-label fw-bold">Format d'exportation</label>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="format" id="formatPdf" value="pdf" checked>
+              <label class="form-check-label" for="formatPdf">
+                <i class="fas fa-file-pdf text-primary me-1"></i> PDF (Recommandé)
+              </label>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label fw-bold">Options d'exportation</label>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="include_all" id="includeAll" checked>
+              <label class="form-check-label" for="includeAll">
+                Inclure tous les enseignants
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="include_stats" id="includeStats" checked>
+              <label class="form-check-label" for="includeStats">
+                Inclure les statistiques
+              </label>
+            </div>
+          </div>
+          
+          <div class="mb-3" id="filtersSection">
+            <label class="form-label fw-bold">Filtres (optionnels)</label>
+            
+            <div class="mb-2">
+              <label for="specialiteFilter" class="form-label">Spécialité</label>
+              <select class="form-select" id="specialiteFilter" name="specialite">
+                <option value="">Toutes les spécialités</option>
+                {% for specialite in specialites %}
+                <option value="{{ specialite }}">{{ specialite }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            
+            <div class="mb-2">
+              <label for="disponibiliteFilter" class="form-label">Disponibilité</label>
+              <select class="form-select" id="disponibiliteFilter" name="disponibilite">
+                <option value="">Toutes les disponibilités</option>
+                <option value="disponible">Disponible</option>
+                <option value="non_disponible">Non disponible</option>
+                <option value="congé">Congé</option>
+              </select>
+            </div>
+            
+            <div class="mb-2">
+              <label for="sexeFilter" class="form-label">Sexe</label>
+              <select class="form-select" id="sexeFilter" name="sexe">
+                <option value="">Tous</option>
+                <option value="M">Masculin</option>
+                <option value="F">Féminin</option>
+              </select>
+            </div>
+          </div>
+        </form>
+        
+        <div class="mt-3 alert alert-enhanced" style="background: linear-gradient(135deg, #e0f2fe 0%, #bbdefb 100%); border-left: 4px solid var(--primary-color);">
+          <i class="fas fa-info-circle me-2"></i>
+          <strong>Information :</strong> L'exportation respecte les filtres de recherche appliqués sur la page actuelle.
+        </div>
+      </div>
+      <div class="modal-footer modal-footer-enhanced">
+        <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">
+          <i class="fas fa-times me-1"></i> Annuler
+        </button>
+        <button type="button" class="btn btn-primary-enhanced btn-enhanced" id="exportEnseignantsBtn">
+          <i class="fas fa-download me-1"></i> Exporter
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Modal d'importation des enseignants -->
+<div class="modal fade" id="importEnseignantModal" tabindex="-1" aria-labelledby="importEnseignantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content modal-content-enhanced">
+            <div class="modal-header modal-header-enhanced">
+                <h1 class="modal-title fs-5" id="importEnseignantModalLabel">
+                    <i class="fas fa-file-import me-2"></i>Importer des enseignants
+                </h1>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'theme:importer_enseignants' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body modal-body-enhanced">
+                    <div class="form-group-enhanced">
+                        <label for="enseignantFile" class="form-label-enhanced">Fichier Excel</label>
+                        <div class="import-dropzone">
+                            <label for="enseignant-dropzone-file" class="import-dropzone-label">
+                                <div class="import-dropzone-content">
+                                    <svg class="import-dropzone-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path d="M13 13h3a3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"/>
+                                    </svg>
+                                    <p class="import-dropzone-text">Cliquez pour sélectionner un fichier</p>
+                                    <p class="import-dropzone-subtext">Fichier Excel uniquement (.xls, .xlsx)</p>
+                                </div>
+                                <input id="enseignant-dropzone-file" type="file" name="file" accept=".xls,.xlsx" class="hidden" required />
+                                <p id="enseignant-file-name" class="import-file-name"></p>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="import-info-box info-blue">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-info-circle me-2 import-info-icon"></i>
+                            <div>
+                                <strong class="import-info-title">Format requis:</strong> 
+                                <p class="import-info-text">La première ligne doit contenir les en-têtes de colonnes.</p>
+                                
+                                <div class="mt-3 row">
+                                    <div class="mb-2 col-md-6">
+                                        <div class="import-format-card">
+                                            <strong class="text-success">Colonnes obligatoires:</strong>
+                                            <ul class="import-format-list">
+                                                <li><strong>first_name</strong> - Prénom</li>
+                                                <li><strong>last_name</strong> - Nom</li>
+                                                <li><strong>email</strong> - Adresse email</li>
+                                                <li><strong>password</strong> - Mot de passe</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="mb-2 col-md-6">
+                                        <div class="import-format-card">
+                                            <strong class="text-success">Colonnes optionnelles:</strong>
+                                            <ul class="import-format-list">
+                                                <li><strong>specialite</strong> - Spécialité</li>
+                                                <li><strong>role</strong> - Rôle (enseignant par défaut)</li>
+                                                <li><strong>sexe</strong> - Sexe (M ou F)</li>
+                                                <li><strong>disponible</strong> - Disponibilité (true/false, oui/non, 1/0)</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <p class="mt-2 import-info-text">
+                                    <strong>Exigences du mot de passe:</strong> 8 caractères minimum avec au moins 
+                                    une majuscule, une minuscule, un chiffre et un caractère spécial.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aperçu du format -->
+                    <div class="import-info-box info-yellow">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-exclamation-triangle me-2 import-info-icon"></i>
+                            <div>
+                                <strong class="import-info-title">Exemple de format:</strong>
+                                <div class="mt-2 table-responsive-wrapper">
+                                    <table class="table table-bordered table-sm import-example-table">
+                                        <thead>
+                                            <tr class="bg-light">
+                                                <th class="text-center">first_name</th>
+                                                <th class="text-center">last_name</th>
+                                                <th class="text-center">email</th>
+                                                <th class="text-center">password</th>
+                                                <th class="text-center">specialite</th>
+                                                <th class="text-center">sexe</th>
+                                                <th class="text-center">disponible</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Jean</td>
+                                                <td>NDOUE</td>
+                                                <td>jean.ndoue@univ-douala.cm</td>
+                                                <td>MotP@ss123</td>
+                                                <td>Informatique</td>
+                                                <td>M</td>
+                                                <td>true</td>
+                                            </tr>
+                                            <tr class="bg-light">
+                                                <td>Marie</td>
+                                                <td>KAMGA</td>
+                                                <td>marie.kamga@univ-douala.cm</td>
+                                                <td>M@rie2024</td>
+                                                <td>Mathématiques</td>
+                                                <td>F</td>
+                                                <td>false</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-enhanced">
+                    <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-warning-enhanced btn-enhanced">Importer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Variables globales pour la pagination
+let allEnseignants = [];
+let filteredEnseignants = [];
+let currentPage = 1;
+const itemsPerPage = 10; // Nombre d'éléments par page
+
+// Données Django passées au JavaScript
+const enseignantData = [
+    {% for e in enseignants %}
+    {
+        id: {{ e.id }},
+        nom: "{{ e.last_name|escapejs }}",
+        prenom: "{{ e.first_name|escapejs }}",
+        email: "{{ e.email|escapejs }}",
+        specialite: "{{ e.specialite|escapejs }}",
+        sexe: "{{ e.sexe|escapejs }}",
+        sexe_display: "{{ e.get_sexe_display|escapejs }}",
+        disponible: {{ e.disponible|yesno:"true,false" }},
+        disponibilite_display: "{{ e.disponible|yesno:'Disponible,Non disponible'|escapejs }}",
+    },
+    {% endfor %}
+];
+
+// Initialisation au chargement de la page
+document.addEventListener('DOMContentLoaded', function() {
+    allEnseignants = enseignantData;
+    filteredEnseignants = [...allEnseignants];
+    updateDisplay();
+    initializeAnimations();
+    
+    // Écouteurs pour les formulaires
+    document.getElementById('add-enseignant-form').addEventListener('submit', function(e) {
+        if (!validatePassword('add')) {
+            e.preventDefault();
+            alert('Le mot de passe ne respecte pas les règles de sécurité.');
+        }
+    });
+    
+    document.getElementById('edit-enseignant-form').addEventListener('submit', function(e) {
+        const password = document.getElementById('edit-password').value;
+        if (password && !validatePassword('edit')) {
+            e.preventDefault();
+            alert('Le mot de passe ne respecte pas les règles de sécurité.');
+        }
+    });
+    
+    // Vérification de la correspondance des mots de passe
+    document.getElementById('add-password').addEventListener('input', checkPasswordMatch);
+    document.getElementById('add-confirm-password').addEventListener('input', checkPasswordMatch);
+    document.getElementById('edit-password').addEventListener('input', checkPasswordMatch);
+    document.getElementById('edit-confirm-password').addEventListener('input', checkPasswordMatch);
+
+    // Add event listeners for password strength check
+    document.getElementById('add-password').addEventListener('input', function() {
+        checkPasswordStrength(this.value, 'add');
+    });
+    document.getElementById('edit-password').addEventListener('input', function() {
+        checkPasswordStrength(this.value, 'edit');
+    });
+
+    // Gestionnaire pour le modal d'importation
+    const enseignantDropzoneFile = document.getElementById('enseignant-dropzone-file');
+    const enseignantFileName = document.getElementById('enseignant-file-name');
+    
+    if (enseignantDropzoneFile) {
+        enseignantDropzoneFile.addEventListener('change', function(event) {
+            if (this.files && this.files.length > 0) {
+                enseignantFileName.textContent = this.files[0].name;
+            }
+        });
+    }
+});
+
+// Fonction principale pour mettre à jour l'affichage
+function updateDisplay() {
+    const totalItems = filteredEnseignants.length;
+    const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+    currentPage = Math.min(currentPage, totalPages) || 1;
+    
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+    const currentItems = filteredEnseignants.slice(startIndex, endIndex);
+    
+    updateTable(currentItems);
+    updatePaginationInfo(startIndex + 1, endIndex, totalItems);
+    updatePaginationControls(totalPages);
+}
+
+// Fonction pour mettre à jour le tableau
+function updateTable(items) {
+    const tbody = document.getElementById('table-body');
+    tbody.innerHTML = '';
+    
+    if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-4 text-center text-muted"><i class="fas fa-search me-2"></i>Aucun enseignant trouvé.</td></tr>';
+        return;
+    }
+    
+    items.forEach(enseignant => {
+        const row = createTableRow(enseignant);
+        tbody.appendChild(row);
+    });
+    
+    // Animation d'apparition des lignes
+    setTimeout(() => {
+        document.querySelectorAll('.animate-on-scroll').forEach(el => {
+            el.classList.add('visible');
+        });
+    }, 50);
+}
+
+// Fonction pour créer une ligne de tableau
+function createTableRow(enseignant) {
+    const row = document.createElement('tr');
+    row.className = 'animate-on-scroll';
+    
+    // Déterminer la couleur du badge de sexe
+    let sexeBadgeClass = 'bg-primary';
+    if (enseignant.sexe === 'F') {
+        sexeBadgeClass = 'bg-pink';
+    }
+    
+    // Déterminer la couleur du badge de disponibilité
+    let disponibiliteBadgeClass = enseignant.disponible ? 'bg-available' : 'bg-unavailable';
+    
+    row.innerHTML = `
+        <th scope="row">${enseignant.id}</th>
+        <td><strong>${enseignant.nom}</strong></td>
+        <td><strong>${enseignant.prenom}</strong></td>
+        <td>${enseignant.email}</td>
+        <td><span class="badge ${disponibiliteBadgeClass}">${enseignant.disponibilite_display}</span></td>
+        <td>${enseignant.specialite}</td>
+        <td><span class="badge ${sexeBadgeClass}">${enseignant.sexe_display}</span></td>
+        <td>
+            <button class="action-btn btn-primary-enhanced" data-bs-toggle="modal" data-bs-target="#viewEnseignantModal" onclick="viewEnseignant(${enseignant.id})" title="Voir détails">
+                <i class="fa-solid fa-eye"></i>
+            </button>
+            <button class="action-btn btn-primary-enhanced" data-bs-toggle="modal" data-bs-target="#editEnseignantModal" onclick="editEnseignant(${enseignant.id})" title="Modifier">
+                <i class="fa-solid fa-edit"></i>
+            </button>
+            <button class="action-btn btn-danger-enhanced" data-bs-toggle="modal" data-bs-target="#deleteEnseignantModal_${enseignant.id}" title="Supprimer">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </td>
+    `;
+    return row;
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    const editModal = document.getElementById('editEnseignantModal');
+    editModal.addEventListener('hidden.bs.modal', function () {
+        // Clear the modal content when it's hidden
+        document.getElementById('edit-id').value = '';
+        document.getElementById('edit-nom').value = '';
+        document.getElementById('edit-prenom').value = '';
+        document.getElementById('edit-email').value = '';
+        document.getElementById('edit-specialite').value = '';
+        document.getElementById('edit-sexe').value = '';
+        document.getElementById('edit-disponibilite').value = '';
+        document.getElementById('edit-password').value = '';
+        document.getElementById('edit-confirm-password').value = '';
+        document.getElementById('edit-password-strength-meter-fill').style.width = '0%';
+        document.getElementById('edit-password-strength-text').textContent = 'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial';
+        document.getElementById('edit-password-match').textContent = '';
+    });
+});
+
+// Fonction pour éditer un enseignant
+function editEnseignant(id) {
+     const enseignant = allEnseignants.find(e => e.id === id);
+    if (enseignant) {
+        document.getElementById('edit-id').value = enseignant.id;
+        document.getElementById('edit-nom').value = enseignant.nom;
+        document.getElementById('edit-prenom').value = enseignant.prenom;
+        document.getElementById('edit-email').value = enseignant.email;
+        document.getElementById('edit-specialite').value = enseignant.specialite;
+        document.getElementById('edit-sexe').value = enseignant.sexe.charAt(0);
+
+         
+        // CORRECTION: Convertir l'affichage du sexe vers la valeur de la base de données
+        let sexeValue = '';
+        if (enseignant.sexe.toLowerCase().includes('masculin') || enseignant.sexe === 'Masculin') {
+            sexeValue = 'M';
+        } else if (enseignant.sexe.toLowerCase().includes('féminin') || enseignant.sexe === 'Féminin') {
+            sexeValue = 'F';
+        }
+        document.getElementById('edit-sexe').value = sexeValue;
+        // Utiliser le champ 'disponible' (booléen) pour la valeur du select
+        document.getElementById('edit-disponibilite').value = enseignant.disponible.toString();
+        
+        // Réinitialiser les champs de mot de passe
+        document.getElementById('edit-password').value = '';
+        document.getElementById('edit-confirm-password').value = '';
+        document.getElementById('edit-password-strength-meter-fill').style.width = '0%';
+        document.getElementById('edit-password-strength-meter-fill').style.backgroundColor = '#dc3545';
+        document.getElementById('edit-password-strength-text').textContent = 'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial';
+        document.getElementById('edit-password-match').textContent = '';
+    }
+}
+
+// Fonctions de pagination
+function updatePaginationInfo(start, end, total) {
+    const info = document.getElementById('pagination-info');
+    if (total === 0) {
+        info.textContent = 'Aucun enseignant trouvé';
+    } else {
+        info.textContent = `Affichage de ${start} à ${end} sur ${total} enseignant${total > 1 ? 's' : ''}`;
+    }
+}
+
+function updatePaginationControls(totalPages) {
+    const pageInput = document.getElementById('page-input');
+    const totalPagesSpan = document.getElementById('total-pages');
+    
+    totalPagesSpan.textContent = totalPages > 0 ? totalPages : 1;
+    pageInput.value = currentPage;
+    pageInput.max = totalPages > 0 ? totalPages : 1;
+    
+    // Désactiver/activer les boutons selon la page actuelle
+    document.getElementById('first-btn').disabled = currentPage === 1 || totalPages === 0;
+    document.getElementById('prev-btn').disabled = currentPage === 1 || totalPages === 0;
+    document.getElementById('next-btn').disabled = currentPage === totalPages || totalPages === 0;
+    document.getElementById('last-btn').disabled = currentPage === totalPages || totalPages === 0;
+}
+
+// Fonctions de navigation
+function nextPage() {
+    const totalPages = Math.ceil(filteredEnseignants.length / itemsPerPage);
+    if (currentPage < totalPages) {
+        currentPage++;
+        updateDisplay();
+    }
+}
+
+function previousPage() {
+    if (currentPage > 1) {
+        currentPage--;
+        updateDisplay();
+    }
+}
+
+function goToPage(page) {
+    const totalPages = Math.ceil(filteredEnseignants.length / itemsPerPage);
+    if (page >= 1 && page <= totalPages) {
+        currentPage = page;
+        updateDisplay();
+    }
+}
+
+function goToLastPage() {
+    const totalPages = Math.ceil(filteredEnseignants.length / itemsPerPage);
+    if (totalPages > 0) {
+        currentPage = totalPages;
+        updateDisplay();
+    }
+}
+
+function goToInputPage() {
+    const pageInput = document.getElementById('page-input');
+    const page = parseInt(pageInput.value);
+    if (!isNaN(page)) {
+        goToPage(page);
+    }
+}
+
+function handlePageInputKeypress(event) {
+    if (event.key === 'Enter') {
+        goToInputPage();
+    }
+}
+
+// Fonction de recherche/filtrage
+function filterTable() {
+    const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+    
+    if (searchTerm === '') {
+        filteredEnseignants = [...allEnseignants];
+    } else {
+        filteredEnseignants = allEnseignants.filter(enseignant => {
+            return enseignant.nom.toLowerCase().includes(searchTerm) ||
+                   enseignant.prenom.toLowerCase().includes(searchTerm) ||
+                   enseignant.email.toLowerCase().includes(searchTerm) ||
+                   enseignant.specialite.toLowerCase().includes(searchTerm) ||
+                   enseignant.sexe.toLowerCase().includes(searchTerm) ||
+                   // Utiliser disponibilite_display pour la recherche
+                   enseignant.disponibilite_display.toLowerCase().includes(searchTerm);
+        });
+    }
+    
+    currentPage = 1; // Revenir à la première page après filtrage
+    updateDisplay();
+}
+
+// Fonction pour exporter les données
+function exportData(format) {
+    const exportModalElement = document.getElementById('exportModal');
+    let exportModalInstance;
+
+    if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+        try {
+            exportModalInstance = bootstrap.Modal.getInstance(exportModalElement);
+            if (exportModalInstance) {
+                exportModalInstance.hide();
+            }
+        } catch (e) {
+            console.error("Error hiding modal: ", e);
+        }
+    }
+    
+    // Préparer les données pour l'exportation
+    const dataToExport = filteredEnseignants.length > 0 ? filteredEnseignants : allEnseignants;
+    const headers = ['ID', 'Nom', 'Prénom', 'Email', 'Disponibilité', 'Spécialité', 'Sexe'];
+    
+    // Utiliser disponibilite_display qui contient le texte correct ("Disponible"/"Non disponible")
+    const rows = dataToExport.map(e => {
+        console.log('disponibilite_display for export:', e.disponibilite_display); // Added for debugging
+        return [
+            e.id, 
+            e.nom || '', 
+            e.prenom || '', 
+            e.email || '', 
+            e.disponibilite_display || 'Non disponible',  // Valeur par défaut si vide
+            e.specialite || '', 
+            e.sexe || ''
+        ];
+    });
+    
+    
+    // Ajouter le token CSRF
+    const csrfToken = document.createElement('input');
+    csrfToken.type = 'hidden';
+    csrfToken.name = 'csrfmiddlewaretoken';
+    csrfToken.value = '{{ csrf_token }}';
+    form.appendChild(csrfToken);
+    
+    // Ajouter le format d'exportation
+    const formatInput = document.createElement('input');
+    formatInput.type = 'hidden';
+    formatInput.name = 'format';
+    formatInput.value = format;
+    form.appendChild(formatInput);
+    
+    // Ajouter les données à exporter (sérialisées en JSON)
+    const dataInput = document.createElement('input');
+    dataInput.type = 'hidden';
+    dataInput.name = 'data';
+    dataInput.value = JSON.stringify({headers: headers, rows: rows});
+    form.appendChild(dataInput);
+    
+    // Soumettre le formulaire
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+}
+
+// Fonction pour vérifier la force du mot de passe
+function checkPasswordStrength(password, prefix) {
+    const meter = document.getElementById(`${prefix}-password-strength-meter-fill`);
+    const text = document.getElementById(`${prefix}-password-strength-text`);
+    
+    // Réinitialiser
+    meter.style.width = '0%';
+    meter.style.backgroundColor = '#dc3545';
+    text.textContent = 'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial';
+    
+    if (!password) {
+        return false;
+    }
+    
+    // Vérifier les critères
+    const hasMinLength = password.length >= 8;
+    const hasUpperCase = /[A-Z]/.test(password);
+    const hasLowerCase = /[a-z]/.test(password);
+    const hasNumbers = /\d/.test(password);
+    const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
+    // Calculer le score
+    let strength = 0;
+    if (hasMinLength) strength += 20;
+    if (hasUpperCase) strength += 20;
+    if (hasLowerCase) strength += 20;
+    if (hasNumbers) strength += 20;
+    if (hasSpecialChar) strength += 20;
+    
+    // Mettre à jour la jauge
+    meter.style.width = `${strength}%`;
+    
+    // Déterminer la couleur et le message
+    if (strength < 60) {
+        meter.style.backgroundColor = '#dc3545';
+        text.textContent = 'Mot de passe faible';
+    } else if (strength < 80) {
+        meter.style.backgroundColor = '#ffc107';
+        text.textContent = 'Mot de passe moyen';
+    } else {
+        meter.style.backgroundColor = '#28a745';
+        text.textContent = 'Mot de passe fort';
+    }
+    
+    // Activer/désactiver le bouton de soumission pour l'ajout
+    if (prefix === 'add') {
+        document.getElementById('add-submit-btn').disabled = strength < 100;
+    }
+    
+    return strength === 100;
+}
+
+// Fonction pour valider le mot de passe
+function validatePassword(prefix) {
+    const password = document.getElementById(`${prefix}-password`).value;
+    
+    // Si le mot de passe est vide et que c'est pour l'édition, c'est acceptable
+    if (prefix === 'edit' && !password) {
+        return true;
+    }
+    
+    return checkPasswordStrength(password, prefix);
+}
+
+// Fonction pour vérifier la correspondance des mots de passe
+function checkPasswordMatch() {
+    const addPassword = document.getElementById('add-password');
+    const addConfirmPassword = document.getElementById('add-confirm-password');
+    const editPassword = document.getElementById('edit-password');
+    const editConfirmPassword = document.getElementById('edit-confirm-password');
+    
+    if (addPassword && addConfirmPassword) {
+        const matchText = document.getElementById('add-password-match');
+        if (addPassword.value && addConfirmPassword.value) {
+            if (addPassword.value === addConfirmPassword.value) {
+                matchText.textContent = 'Les mots de passe correspondent';
+                matchText.style.color = '#28a745';
+            } else {
+                matchText.textContent = 'Les mots de passe ne correspondent pas';
+                matchText.style.color = '#dc3545';
+            }
+        } else {
+            matchText.textContent = '';
+        }
+    }
+    
+    if (editPassword && editConfirmPassword) {
+        const matchText = document.getElementById('edit-password-match');
+        if (editPassword.value && editConfirmPassword.value) {
+            if (editPassword.value === editConfirmPassword.value) {
+                matchText.textContent = 'Les mots de passe correspondent';
+                matchText.style.color = '#28a745';
+            } else {
+                matchText.textContent = 'Les mots de passe ne correspondent pas';
+                matchText.style.color = '#dc3545';
+            }
+        } else {
+            matchText.textContent = '';
+        }
+    }
+}
+
+// Fonction pour effacer la recherche
+function clearSearch() {
+    document.getElementById('search-input').value = '';
+    filteredEnseignants = [...allEnseignants];
+    currentPage = 1;
+    updateDisplay();
+}
+
+// Fonctions d'affichage du chargement (supprimées pour une pagination instantanée)
+
+// Initialisation des animations
+function initializeAnimations() {
+    // Observer pour les animations au scroll
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, {
+        threshold: 0.1
+    });
+
+    // Observer tous les éléments avec la classe animate-on-scroll
+    document.querySelectorAll('.animate-on-scroll').forEach(el => {
+        observer.observe(el);
+    });
+}
+
+// Gestion des événements de redimensionnement
+window.addEventListener('resize', function() {
+    // Réajuster l'affichage si nécessaire
+    updateDisplay();
+});
+
+// Fonction utilitaire pour débouncer la recherche
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Appliquer le debounce à la fonction de recherche
+const debouncedFilter = debounce(filterTable, 300);
+
+// Remplacer l'événement oninput par un event listener avec debounce
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+        searchInput.removeAttribute('onkeyup');
+        searchInput.addEventListener('input', debouncedFilter);
+    }
+});
+document.addEventListener('DOMContentLoaded', function() {
+    const enseignantDropzoneFile = document.getElementById('enseignant-dropzone-file');
+    const enseignantFileName = document.getElementById('enseignant-file-name');
+    
+    if (enseignantDropzoneFile) {
+        enseignantDropzoneFile.addEventListener('change', function(event) {
+            if (this.files && this.files.length > 0) {
+                enseignantFileName.textContent = this.files[0].name;
+                
+                const fileName = this.files[0].name.toLowerCase();
+                if (!fileName.startsWith('enseignants.') || 
+                    (!fileName.endsWith('.xls') && !fileName.endsWith('.xlsx'))) {
+                    enseignantFileName.innerHTML = '<span class="text-red-600">' + this.files[0].name + 
+                                              '</span><br><small class="text-red-500">Le fichier doit s\'appeler "enseignants.xlsx"</small>';
+                }
+            }
+        });
+    }
+});
+// Gestion du modal d'exportation des enseignants
+document.addEventListener('DOMContentLoaded', function() {
+  const exportModal = document.getElementById('exportEnseignantsModal');
+  const exportForm = document.getElementById('exportEnseignantsForm');
+  const exportBtn = document.getElementById('exportEnseignantsBtn');
+  
+  if (exportModal) {
+    // Lorsque le modal s'ouvre
+    exportModal.addEventListener('show.bs.modal', function() {
+      // Récupérer les valeurs de recherche actuelles
+      const currentSearch = document.querySelector('input[name="query"]')?.value || '';
+      
+      // Ajouter un champ caché pour la recherche actuelle
+      let searchInput = exportForm.querySelector('input[name="search_query"]');
+      if (!searchInput) {
+        searchInput = document.createElement('input');
+        searchInput.type = 'hidden';
+        searchInput.name = 'search_query';
+        exportForm.appendChild(searchInput);
+      }
+      searchInput.value = currentSearch;
+    });
+    
+    // Gestion du clic sur le bouton d'exportation
+    if (exportBtn) {
+      exportBtn.addEventListener('click', function() {
+        // Afficher un indicateur de chargement
+        const originalText = exportBtn.innerHTML;
+        exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Génération...';
+        exportBtn.disabled = true;
+        
+        // Soumettre le formulaire
+        exportForm.submit();
+        
+        // Réactiver le bouton après un délai (au cas où la génération échoue)
+        setTimeout(() => {
+          exportBtn.innerHTML = originalText;
+          exportBtn.disabled = false;
+          
+          // Fermer le modal
+          const modal = bootstrap.Modal.getInstance(exportModal);
+          if (modal) modal.hide();
+        }, 3000);
+      });
+    }
+    
+    // Gestion de la case "Inclure tous les enseignants"
+    const includeAllCheckbox = document.getElementById('includeAll');
+    const filtersSection = document.getElementById('filtersSection');
+    
+    if (includeAllCheckbox && filtersSection) {
+      includeAllCheckbox.addEventListener('change', function() {
+        filtersSection.style.display = this.checked ? 'none' : 'block';
+      });
+      
+      // Initialiser l'état au chargement
+      filtersSection.style.display = includeAllCheckbox.checked ? 'none' : 'block';
+    }
+  }
+});
+document.addEventListener('DOMContentLoaded', function() {
+    const viewModal = document.getElementById('viewEnseignantModal');
+    viewModal.addEventListener('hidden.bs.modal', function () {
+        // Clear the modal content when it's hidden
+        document.getElementById('view-fullname').textContent = '';
+        document.getElementById('view-email').textContent = '';
+        document.getElementById('view-specialite').textContent = '';
+        document.getElementById('view-sexe').textContent = '';
+        document.getElementById('view-disponibilite').innerHTML = '';
+        document.getElementById('view-date-creation').textContent = '';
+        document.getElementById('view-date-modification').textContent = '';
+        document.getElementById('view-enseignements-body').innerHTML = '';
+    });
+});
+
+// Fonction pour afficher les détails d'un enseignant
+function viewEnseignant(id) {
+    // Récupérer les détails de l'enseignant depuis l'API
+    fetch(`{% url 'theme:enseignant_details_api' 0 %}`.replace('0', id))
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Erreur réseau ou enseignant non trouvé');
+            }
+            return response.json();
+        })
+        .then(data => {
+            // Remplir les informations de base
+            document.getElementById('view-fullname').textContent = data.fullname;
+            document.getElementById('view-email').textContent = data.email;
+            document.getElementById('view-specialite').textContent = data.specialite || 'Non spécifié';
+            document.getElementById('view-sexe').textContent = data.sexe;
+            document.getElementById('view-disponibilite').innerHTML = data.disponibilite === 'Disponible'
+                ? `<span class="badge bg-available">${data.disponibilite}</span>`
+                : `<span class="badge bg-unavailable">${data.disponibilite}</span>`;
+
+            // Mettre à jour l'indicateur de statut
+            const statusIndicator = document.getElementById('view-status-indicator');
+            statusIndicator.className = `position-absolute bottom-0 end-0 p-2 ${data.disponibilite === 'Disponible' ? 'bg-available' : 'bg-unavailable'} border border-3 border-white rounded-circle`;
+
+            // Mettre à jour les dates
+            document.getElementById('view-date-creation').textContent = data.date_creation || 'Non disponible';
+            document.getElementById('view-date-modification').textContent = data.date_modification || 'Non disponible';
+
+            // Afficher les enseignements
+            displayEnseignements(data.enseignements);
+        })
+        .catch(error => {
+            console.error('Erreur lors du chargement des détails:', error);
+            alert('Impossible de charger les détails de cet enseignant.');
+        });
+}
+
+// Fonction pour afficher les enseignements
+function displayEnseignements(enseignements) {
+    const tbody = document.getElementById('view-enseignements-body');
+    const noEnseignements = document.getElementById('no-enseignements');
+    
+    tbody.innerHTML = '';
+    
+    if (enseignements && enseignements.length > 0) {
+        noEnseignements.style.display = 'none';
+        document.getElementById('view-enseignements-table').style.display = 'table';
+        
+        enseignements.forEach(enseignement => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${enseignement.ue || 'Non spécifié'}</td>
+                <td>${enseignement.filiere || 'Non spécifié'}</td>
+                <td>${enseignement.volume_horaire || 'Non spécifié'}</td>
+                <td><span class="badge bg-available">${enseignement.statut}</span></td>
+            `;
+            tbody.appendChild(row);
+        });
+    } else {
+        document.getElementById('view-enseignements-table').style.display = 'none';
+        noEnseignements.style.display = 'block';
+    }
+}
+
+// Fonctions pour l'indicateur de chargement
+function showLoadingDetails() {
+    document.getElementById('view-date-creation').innerHTML = '<div class="loading-spinner-small"></div>';
+    document.getElementById('view-date-modification').innerHTML = '<div class="loading-spinner-small"></div>';
+    document.getElementById('view-enseignements-body').innerHTML = '<tr><td colspan="4" class="text-center">Chargement...</td></tr>';
+}
+
+function hideLoadingDetails() {
+    // Les contenus seront remplacés par les données réelles
+}
+</script>
+
+{% endblock %}

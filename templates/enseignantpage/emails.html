@@ -1,0 +1,671 @@
+{% extends 'enseignantpage/base_enseignant.html' %}
+{% load static %}
+
+{% block title %}Mes notifications - SmartPlanU.FS{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #373E98 0%, #667eea 100%);
+        --primary-color: #373E98;
+        --primary-dark: #2c327a;
+        --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --accent-color: #10b981;
+        --danger-color: #ef4444;
+        --warning-color: #f59e0b;
+        --info-color: #3b82f6;
+        --light-bg: #F5F5F5;
+        --card-bg: #FFFFFF;
+        --text-dark: #333333;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --radius-sm: 0.5rem;
+        --radius-md: 0.75rem;
+        --radius-lg: 1rem;
+        --radius-xl: 1.5rem;
+    }
+
+    .page-header {
+        background: var(--card-bg);
+        border-radius: var(--radius-xl);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .page-title .icon-wrapper {
+        width: 2.5rem;
+        height: 2.5rem;
+        background: var(--primary-gradient);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .total-badge {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-lg);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .main-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+    }
+
+    .card-header-modern {
+        background: var(--primary-gradient);
+        padding: 1rem 1.5rem;
+        border: none;
+    }
+
+    .card-header-modern h5 {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    /* Liste des emails */
+    .email-list {
+        max-height: 70vh;
+        overflow-y: auto;
+        padding: 1rem;
+        background: var(--light-bg);
+    }
+
+    .email-item {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 1.25rem;
+        margin-bottom: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .email-item:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-color);
+    }
+
+    .email-item.active {
+        border-color: var(--primary-color);
+        background: #e0f2fe;
+    }
+
+    .email-item.unread {
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .email-subject {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .email-preview {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        line-height: 1.5;
+        margin-bottom: 0.5rem;
+    }
+
+    .email-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .email-type {
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.375rem 0.75rem;
+        border-radius: 20px;
+        background: var(--primary-gradient);
+        color: white;
+    }
+
+    .badge-unread {
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--danger-color);
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    /* Détail de l'email */
+    .email-detail {
+        padding: 2rem;
+        min-height: 70vh;
+        background: white;
+    }
+
+    .email-detail-header {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .email-detail-subject {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0 0 1rem 0;
+    }
+
+    .email-detail-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .type-badge {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .email-detail-body {
+        color: var(--text-dark);
+        line-height: 1.7;
+        font-size: 1rem;
+        background: var(--light-bg);
+        padding: 1.5rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-color);
+    }
+
+    .email-actions {
+        margin-top: 2rem;
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-email-action {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        border: 1px solid var(--border-color);
+        background: white;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: var(--text-dark);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-email-action:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    /* États vides */
+    .empty-state {
+        padding: 3rem 1rem;
+        text-align: center;
+        color: var(--text-muted);
+    }
+
+    .empty-state .icon-wrapper {
+        width: 4rem;
+        height: 4rem;
+        margin: 0 auto 1rem;
+        background: #e0f2fe;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .empty-state i {
+        font-size: 2rem;
+        color: var(--primary-color);
+    }
+
+    .empty-state h4 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    /* Pagination */
+    .pagination-container {
+        padding: 1rem;
+        border-top: 1px solid var(--border-color);
+        background: var(--light-bg);
+    }
+
+    .page-link {
+        border: 1px solid var(--border-color);
+        color: var(--text-dark);
+        padding: 0.5rem 0.75rem;
+        margin: 0 0.125rem;
+        border-radius: var(--radius-md);
+        transition: all 0.2s ease;
+    }
+
+    .page-link:hover {
+        background: #e0f2fe;
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .page-item.active .page-link {
+        background: var(--primary-gradient);
+        border-color: var(--primary-color);
+        color: white;
+    }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+        .email-list {
+            max-height: 50vh;
+        }
+        
+        .email-detail {
+            min-height: 50vh;
+            padding: 1.5rem;
+        }
+        
+        .email-detail-subject {
+            font-size: 1.25rem;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .page-header {
+            padding: 1rem;
+        }
+        
+        .page-title {
+            font-size: 1.25rem;
+        }
+        
+        .email-detail {
+            padding: 1rem;
+        }
+        
+        .email-detail-body {
+            padding: 1rem;
+        }
+        
+        .email-detail-meta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        
+        .email-actions {
+            justify-content: center;
+        }
+        
+        .btn-email-action {
+            flex: 1;
+            min-width: 140px;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- En-tête -->
+            <div class="page-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h1 class="page-title">
+                        <div class="icon-wrapper">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        Mes notifications
+                    </h1>
+                    <div class="total-badge">
+                        <i class="fas fa-bell"></i>
+                        Total: {{ emails|length }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+            <div class="mb-3">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Carte principale -->
+            <div class="main-card">
+                <div class="card-header-modern">
+                    <h5 class="m-0">
+                        <i class="fas fa-list me-2"></i>
+                        Notifications de réservation
+                    </h5>
+                </div>
+                <div class="row g-0">
+                    <!-- Colonne liste -->
+                    <div class="col-lg-5 col-xl-4">
+                        <div class="email-list">
+                            {% if emails %}
+                                {% for email in emails %}
+                                <div class="email-item {% if forloop.first %}active unread{% endif %}" 
+                                    data-email-id="{{ email.id }}"
+                                    data-full-content="{{ email.body|escapejs }}"
+                                    onclick="showEmailDetail({{ email.id }}, this)">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h3 class="email-subject">{{ email.subject|truncatechars:60 }}</h3>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <span class="email-type">Réservation</span>
+                                            {% if forloop.first %}
+                                            <span class="badge-unread" title="Nouveau message">N</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="email-preview">
+                                        {{ email.body|striptags|truncatewords:20 }}
+                                    </div>
+                                    <div class="email-meta">
+                                        <div>
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ email.created_at|date:"d/m/Y à H:i" }}
+                                        </div>
+                                        <div class="text-muted">
+                                            {{ email.status|default:"Envoyé" }}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="empty-state">
+                                    <div class="icon-wrapper">
+                                        <i class="fas fa-inbox"></i>
+                                    </div>
+                                    <h4>Aucun message</h4>
+                                    <p>Vous n'avez pas encore reçu de notifications.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if page_obj.has_other_pages %}
+                        <div class="pagination-container">
+                            <nav aria-label="Navigation des emails">
+                                <ul class="pagination pagination-sm justify-content-center mb-0">
+                                    {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                            <i class="fas fa-chevron-left"></i>
+                                        </a>
+                                    </li>
+                                    {% endif %}
+                                    
+                                    {% for num in page_obj.paginator.page_range %}
+                                        {% if page_obj.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                        {% else %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                        </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Colonne détail -->
+                    <div class="col-lg-7 col-xl-8">
+                        <div class="email-detail" id="emailDetail">
+                            {% if emails %}
+                                {% with first_email=emails.0 %}
+                                <div class="email-detail-header">
+                                    <h1 class="email-detail-subject">{{ first_email.subject }}</h1>
+                                    <div class="email-detail-meta">
+                                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                                            <span class="type-badge">
+                                                <i class="fas fa-calendar-check me-1"></i>
+                                                Réservation
+                                            </span>
+                                            <div class="text-muted">
+                                                <i class="fas fa-users me-1"></i>
+                                                {{ first_email.recipient_list|length }} destinataire{{ first_email.recipient_list|length|pluralize:"s" }}
+                                            </div>
+                                        </div>
+                                        <div class="email-detail-date text-muted">
+                                            <i class="fas fa-calendar-alt me-1"></i>
+                                            {{ first_email.created_at|date:"d/m/Y à H:i" }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="email-detail-body">
+                                    {{ first_email.body|linebreaks }}
+                                </div>
+
+                                <div class="email-actions">
+                                    <button class="btn-email-action" onclick="markAsRead({{ first_email.id }})">
+                                        <i class="fas fa-check-circle"></i>
+                                        Marquer comme lu
+                                    </button>
+                                    <button class="btn-email-action" onclick="printEmail()">
+                                        <i class="fas fa-print"></i>
+                                        Imprimer
+                                    </button>
+                                    <button class="btn-email-action" onclick="shareEmail()">
+                                        <i class="fas fa-share-alt"></i>
+                                        Partager
+                                    </button>
+                                </div>
+                                {% endwith %}
+                            {% else %}
+                                <div class="empty-state">
+                                    <div class="icon-wrapper">
+                                        <i class="fas fa-envelope-open"></i>
+                                    </div>
+                                    <h4>Sélectionnez un message</h4>
+                                    <p>Choisissez un message dans la liste pour en afficher le contenu.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Fonction pour afficher le détail d'un email
+function showEmailDetail(emailId, element) {
+    // Mettre à jour l'interface visuelle
+    document.querySelectorAll('.email-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    element.classList.add('active');
+    
+    // Récupérer les données
+    const emailElement = document.querySelector(`.email-item[data-email-id="${emailId}"]`);
+    if (!emailElement) return;
+    
+    const subject = emailElement.querySelector('.email-subject').textContent;
+    const date = emailElement.querySelector('.email-meta div:first-child').textContent;
+    const fullContent = emailElement.dataset.fullContent || "Contenu non disponible";
+    
+    // Mettre à jour le panneau de détail
+    const detailContainer = document.getElementById('emailDetail');
+    
+    detailContainer.innerHTML = `
+        <div class="email-detail-header">
+            <h1 class="email-detail-subject">${subject}</h1>
+            <div class="email-detail-meta">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="type-badge">
+                        <i class="fas fa-calendar-check me-1"></i>
+                        Réservation
+                    </span>
+                    <div class="text-muted">
+                        <i class="fas fa-users me-1"></i>
+                        Vous êtes destinataire
+                    </div>
+                </div>
+                <div class="email-detail-date text-muted">
+                    <i class="fas fa-calendar-alt me-1"></i>
+                    ${date}
+                </div>
+            </div>
+        </div>
+
+        <div class="email-detail-body">
+            ${fullContent}
+        </div>
+
+        <div class="email-actions">
+            <button class="btn-email-action" onclick="markAsRead(${emailId})">
+                <i class="fas fa-check-circle"></i>
+                Marquer comme lu
+            </button>
+            <button class="btn-email-action" onclick="printEmail()">
+                <i class="fas fa-print"></i>
+                Imprimer
+            </button>
+            <button class="btn-email-action" onclick="shareEmail()">
+                <i class="fas fa-share-alt"></i>
+                Partager
+            </button>
+        </div>
+    `;
+    
+    // Marquer comme lu visuellement
+    markAsReadVisual(emailId);
+}
+
+// Version visuelle seulement de markAsRead
+function markAsReadVisual(emailId) {
+    const emailItem = document.querySelector(`.email-item[data-email-id="${emailId}"]`);
+    if (emailItem) {
+        emailItem.classList.remove('unread');
+        const badge = emailItem.querySelector('.badge-unread');
+        if (badge) {
+            badge.remove();
+        }
+    }
+}
+
+// Fonction pour marquer comme lu
+function markAsRead(emailId) {
+    markAsReadVisual(emailId);
+    showNotification('Message marqué comme lu', 'success');
+}
+
+// Fonction d'impression
+function printEmail() {
+    const originalTitle = document.title;
+    const subject = document.querySelector('.email-detail-subject')?.textContent || 'Notification';
+    document.title = `Notification: ${subject}`;
+    window.print();
+    document.title = originalTitle;
+}
+
+// Fonction de partage
+function shareEmail() {
+    const title = document.querySelector('.email-detail-subject')?.textContent || 'Notification';
+    const text = document.querySelector('.email-detail-body')?.textContent || '';
+    
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            text: text
+        });
+    } else {
+        const mailtoLink = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(text)}`;
+        window.location.href = mailtoLink;
+    }
+}
+
+// Système de notification simple
+function showNotification(message, type) {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-info';
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert ${alertClass} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(alertDiv);
+    setTimeout(() => alertDiv.remove(), 3000);
+}
+
+// Initialisation au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    const firstEmail = document.querySelector('.email-item');
+    if (firstEmail) {
+        const firstEmailId = firstEmail.dataset.emailId;
+        showEmailDetail(firstEmailId, firstEmail);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,631 @@
+{% extends 'etudiantpage/base_etudiant.html' %}
+{% load theme_extras %}
+{% load static %}
+
+{% block title %}Signalement d'Incident - Etudiant{% endblock %}
+
+{% block extra_css %}
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Variables CSS pour la cohérence des couleurs */
+:root {
+    --primary-gradient: linear-gradient(180deg, #0a1f35 0%, #154169 50%, #0f2d4a 100%);
+    --primary-color: #154169;
+    --primary-dark: #0a1f35;
+    --accent-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --light-bg: #f8f9fc;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Page container */
+.page-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 1rem;
+}
+
+/* Page heading amélioré */
+.page-heading {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.page-heading::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1 )"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.page-heading h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 1;
+}
+
+/* Messages d'alerte améliorés */
+.alert-enhanced {
+    border: none;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 0.5rem 0;
+    box-shadow: var(--shadow-light);
+    animation: slideInLeft 0.6s ease-out;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left: 4px solid var(--accent-color);
+}
+
+/* Cards statistiques améliorées */
+.stats-card {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+    border: none;
+    height: 100%;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-heavy);
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--primary-gradient);
+}
+
+.stats-card.primary::before {
+    background: var(--primary-gradient);
+}
+
+.stats-card.success::before {
+    background: linear-gradient(90deg, #28a745, #20c997);
+}
+
+.stats-card .card-icon {
+    font-size: 2rem;
+    opacity: 0.8;
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover .card-icon {
+    transform: scale(1.1);
+    animation: pulse 1s infinite;
+}
+
+.stats-number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0.3rem 0;
+}
+
+.stats-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+/* Container principal amélioré */
+.main-container {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: var(--shadow-medium);
+    margin-top: 1.5rem;
+    animation: fadeInUp 1s ease-out;
+    position: relative;
+}
+
+.main-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--primary-gradient);
+    border-radius: 20px 20px 0 0;
+}
+
+/* En-tête de section */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #f1f3f4;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+/* Boutons améliorés */
+.btn-enhanced {
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+    border: none;
+    position: relative;
+    overflow: hidden;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-enhanced::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-enhanced:hover::before {
+    left: 100%;
+}
+
+.btn-primary-enhanced {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 4px 15px rgba(21, 65, 105, 0.3);
+}
+
+.btn-primary-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(21, 65, 105, 0.4);
+}
+
+.btn-success-enhanced {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+.btn-secondary-enhanced {
+    background: linear-gradient(135deg, #6c757d, #5a6268);
+    color: white;
+    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+}
+
+.btn-secondary-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+}
+
+/* Formulaire amélioré */
+.form-group-enhanced {
+    margin-bottom: 1.5rem;
+}
+
+.form-label-enhanced {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    font-size: 0.9rem;
+}
+
+.form-control-enhanced {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #d1d3e2;
+    border-radius: 0.5rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.075);
+}
+
+.form-control-enhanced:focus {
+    color: #495057;
+    background-color: #fff;
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25), inset 0 1px 2px rgba(0, 0, 0, 0.075);
+}
+
+textarea.form-control-enhanced {
+    resize: vertical;
+    min-height: 120px;
+}
+
+/* Actions de formulaire */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+
+/* Responsive design */
+@media (max-width: 1200px) {
+    .page-heading h3 {
+        font-size: 1.6rem;
+    }
+    
+    .stats-number {
+        font-size: 1.6rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .page-container {
+        padding: 0.8rem;
+    }
+    
+    .page-heading {
+        padding: 1.2rem;
+    }
+    
+    .page-heading h3 {
+        font-size: 1.5rem;
+    }
+    
+    .main-container {
+        padding: 1.5rem;
+    }
+    
+    .stats-card {
+        padding: 1.2rem;
+    }
+    
+    .stats-number {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .page-heading h3 {
+        font-size: 1.4rem;
+    }
+    
+    .main-container {
+        padding: 1.2rem;
+        margin: 1rem 0;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    
+    .stats-card {
+        margin-bottom: 1rem;
+        padding: 1rem;
+    }
+    
+    .stats-number {
+        font-size: 1.4rem;
+    }
+    
+    .stats-label {
+        font-size: 0.75rem;
+    }
+    
+    .btn-enhanced {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .button-group-responsive {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-container {
+        padding: 0.5rem;
+    }
+    
+    .page-heading {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .page-heading h3 {
+        font-size: 1.3rem;
+    }
+    
+    .main-container {
+        padding: 1rem;
+        margin: 0.5rem 0;
+        border-radius: 10px;
+    }
+    
+    .section-title {
+        font-size: 1.3rem;
+    }
+    
+    .stats-card {
+        padding: 0.8rem;
+    }
+    
+    .stats-number {
+        font-size: 1.3rem;
+    }
+    
+    .stats-label {
+        font-size: 0.7rem;
+    }
+    
+    .card-icon {
+        font-size: 1.5rem;
+    }
+    
+    .form-group-enhanced {
+        margin-bottom: 1rem;
+    }
+    
+    .form-control-enhanced {
+        padding: 0.6rem 0.8rem;
+        font-size: 0.9rem;
+    }
+    
+    .btn-enhanced {
+        padding: 0.6rem 1rem;
+        font-size: 0.8rem;
+    }
+    
+    .btn-enhanced .button-text {
+        display: none;
+    }
+    
+    .btn-enhanced i {
+        margin: 0 !important;
+    }
+}
+
+@media (max-width: 400px) {
+    .page-heading h3 {
+        font-size: 1.2rem;
+    }
+    
+    .section-title {
+        font-size: 1.2rem;
+    }
+    
+    .stats-number {
+        font-size: 1.2rem;
+    }
+    
+    .form-control-enhanced {
+        padding: 0.5rem 0.7rem;
+        font-size: 0.85rem;
+    }
+    
+    .btn-enhanced {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.75rem;
+    }
+}
+
+/* Pour les très petits écrans (moins de 350px) */
+@media (max-width: 350px) {
+    .page-container {
+        padding: 0.3rem;
+    }
+    
+    .page-heading {
+        padding: 0.8rem;
+    }
+    
+    .page-heading h3 {
+        font-size: 1.1rem;
+    }
+    
+    .main-container {
+        padding: 0.8rem;
+    }
+    
+    .section-title {
+        font-size: 1.1rem;
+    }
+    
+    .stats-card {
+        padding: 0.7rem;
+    }
+    
+    .stats-number {
+        font-size: 1.1rem;
+    }
+    
+    .card-icon {
+        font-size: 1.3rem;
+    }
+    
+    .form-control-enhanced {
+        padding: 0.4rem 0.6rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="page-container">
+        <!-- Page Heading -->
+        <div class="container">
+            <div class="page-heading">
+                <h3>Signalement d'incident</h3>
+            </div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-enhanced">
+                        <i class="fas fa-check-circle me-2"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+
+            <div class="main-container">
+                <div class="section-header">
+                    <h4 class="section-title">Nouveau signalement</h4>
+                    <div class="gap-2 d-flex button-group-responsive ">
+                        <a href="{% url 'theme:page_enseignant' %}" class="btn btn-secondary-enhanced btn-enhanced">
+                            <i class="fas fa-arrow-left me-2"></i><span class="button-text ">Retour</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <form method="post" action="{% url 'reservation:enregistrer_incident_etudiant' %}">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="form-group-enhanced">
+                                <label for="motif" class="form-label-enhanced">Motif de l'incident</label>
+                                <input type="text" name="motif" id="motif" class="form-control form-control-enhanced" required placeholder="Ex: Problème technique, Comportement inapproprié, etc.">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 col-12">
+                            <div class="form-group-enhanced">
+                                <label for="date" class="form-label-enhanced">Date de l'incident</label>
+                                <input type="date" name="date" id="date" class="form-control form-control-enhanced" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="form-group-enhanced">
+                                <label for="description" class="form-label-enhanced">Description détaillée</label>
+                                <textarea name="description" id="description" class="form-control form-control-enhanced" rows="5" required placeholder="Décrivez l'incident en détail..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="reset" class="btn btn-secondary-enhanced btn-enhanced">
+                            <i class="fas fa-times me-2"></i><span class="button-text">Annuler</span>
+                        </button>
+                        <button type="submit" class="btn btn-primary-enhanced btn-enhanced">
+                            <i class="fas fa-plus me-2"></i><span class="button-text">Ajouter</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+{% endblock %}
+{% block extra_js %}
+    <script>
+        // Définir la date du jour comme valeur par défaut
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,426 @@
+{% load static %}
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - SmartPlanU</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-color: #3A3B5B;
+            --light-color: #90B0FF;
+            --background-gray: #F0F2F5;
+        }
+      
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-gray);
+            background-image: url('https://images.unsplash.com/photo-1531545514256-b1400bc00f31?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        /* Ajoutez ce pseudo-élément pour le flou */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: inherit;
+            background-size: cover;
+            background-position: center;
+            filter: blur(4px);
+            z-index: -1;
+        }
+        
+        .form-container {
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.92);
+        }
+        
+        .form-input {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e5e7eb;
+            width: 100%;
+        }
+        
+        .form-input:focus {
+            border-color: var(--light-color);
+            box-shadow: 0 0 0 3px rgba(144, 176, 255, 0.4);
+            outline: none;
+        }
+        
+        .btn-primary {
+            transition: all 0.3s ease;
+            background-image: linear-gradient(to right, var(--dark-color), var(--light-color));
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary:hover {
+            background-image: linear-gradient(to right, var(--light-color), var(--dark-color));
+            transform: translateY(-1px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .header-gradient {
+            background-image: linear-gradient(to right, var(--dark-color), var(--light-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        /* Style pour les champs de formulaire Django */
+        .form-field {
+            margin-bottom: 1rem;
+        }
+
+        .errorlist {
+            color: #dc2626;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            list-style: none;
+            padding: 0;
+        }
+
+        .errorlist li {
+            display: flex;
+            align-items: center;
+        }
+
+        .errorlist li::before {
+            content: "⚠️";
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+    <div class="w-full max-w-md p-8 mx-4 overflow-hidden shadow-2xl rounded-xl form-container">
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl font-bold header-gradient">SmartPlanU</h1>
+            <p class="mt-2 text-gray-600">Connectez-vous à votre espace personnel</p>
+        </div>
+        
+        <!-- Messages Django -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="p-4 mb-4 {% if message.tags == 'success' %}text-green-700 bg-green-100 border-l-4 border-green-500{% else %}text-red-700 bg-red-100 border-l-4 border-red-500{% endif %} rounded-lg">
+                    <div class="flex items-center">
+                        <i class="mr-2 fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+                        <strong class="font-medium">{{ message }}</strong>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Message de session (pour les erreurs de token) -->
+        {% if request.session.login_required_message %}
+            <div class="p-4 mb-4 text-amber-700 bg-amber-100 border-l-4 border-amber-500 rounded-lg" id="session-message">
+                <div class="flex items-center">
+                    <i class="mr-2 fas fa-exclamation-triangle"></i>
+                    <strong class="font-medium">{{ request.session.login_required_message }}</strong>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Erreurs de formulaire non-field -->
+        {% if form.non_field_errors %}
+            <div class="p-4 mb-4 text-red-700 bg-red-100 border-l-4 border-red-500 rounded-lg">
+                <div class="flex items-center">
+                    <i class="mr-2 fas fa-exclamation-circle"></i>
+                    <strong class="font-medium">Erreur de connexion</strong>
+                </div>
+                <div class="mt-2">
+                    {{ form.non_field_errors }}
+                </div>
+            </div>
+        {% endif %}
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            <!-- Champ Email -->
+            <div class="form-field">
+                <label for="{{ form.username.id_for_label }}" class="block mb-2 text-sm font-medium text-gray-700">Email</label>
+                <div class="relative">
+                    {{ form.username }}
+                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                        <i class="text-gray-400 fas fa-envelope"></i>
+                    </div>
+                </div>
+                {% if form.username.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.username.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <!-- Champ Mot de passe -->
+            <div class="form-field">
+                <label for="{{ form.password.id_for_label }}" class="block mb-2 text-sm font-medium text-gray-700">Mot de passe</label>
+                <div class="relative">
+                    {{ form.password }}
+                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                        <i class="text-gray-400 fas fa-lock"></i>
+                    </div>
+                </div>
+                {% if form.password.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.password.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <input id="remember-me" name="remember-me" type="checkbox" class="w-4 h-4 border-gray-300 rounded text-[var(--dark-color)] focus:ring-[var(--light-color)]">
+                    <label for="remember-me" class="block ml-2 text-sm text-gray-700">Se souvenir de moi</label>
+                </div>
+                <div class="text-sm">
+                    <a href="#" onclick="openPasswordResetModal()" class="font-semibold text-[var(--dark-color)] hover:underline">Mot de passe oublié ?</a>
+                </div>
+            </div>
+            
+            <div class="pt-4">
+                <button type="submit" class="w-full px-4 py-3 font-semibold text-white rounded-lg shadow-md btn-primary">
+                    <i class="mr-2 fas fa-sign-in-alt"></i>
+                    Se connecter
+                </button>
+            </div>
+        </form>
+
+        <div class="mt-6 text-center">
+            <p class="text-sm text-gray-600">
+                Pas encore de compte ? 
+                <a href="{% url 'accounts:register' %}" class="font-semibold text-[var(--dark-color)] hover:underline hover:text-[var(--dark-color)]">
+                    Inscrivez-vous ici
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Password Reset Modal -->
+    <div id="passwordResetModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePasswordResetModal()">&times;</span>
+            <h2 class="mb-4 text-xl font-bold text-center header-gradient">Réinitialiser le mot de passe</h2>
+            <form id="passwordResetForm" method="post" action="{% url 'accounts:password_reset' %}">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label for="email" class="block mb-2 text-sm font-medium text-gray-700">Email</label>
+                    <div class="relative">
+                        <input type="email" id="email" name="email" required 
+                               class="w-full px-3 py-2 pl-10 border border-gray-300 rounded-lg form-input focus:outline-none focus:border-[var(--light-color)] focus:ring-2 focus:ring-[var(--light-color)] focus:ring-opacity-50"
+                               placeholder="Entrez votre adresse email">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                            <i class="text-gray-400 fas fa-envelope"></i>
+                        </div>
+                    </div>
+                    <p class="mt-2 text-sm text-gray-600">
+                        Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.
+                    </p>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="closePasswordResetModal()" 
+                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400">
+                        Annuler
+                    </button>
+                    <button type="submit" 
+                            class="px-4 py-2 text-sm font-medium text-white rounded-lg btn-primary focus:outline-none focus:ring-2 focus:ring-[var(--light-color)]">
+                        <i class="mr-2 fas fa-paper-plane"></i>
+                        Envoyer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    // Nettoyer le message de session après affichage
+    document.addEventListener('DOMContentLoaded', function() {
+        // Nettoyer le message de session après 5 secondes
+        const sessionMessage = document.getElementById('session-message');
+        if (sessionMessage) {
+            setTimeout(() => {
+                sessionMessage.remove();
+                // Optionnel: appeler une vue pour nettoyer la session
+                fetch('{% url "accounts:clear_session_message" %}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    }
+                }).catch(() => {});
+            }, 5000);
+        }
+
+        // Amélioration UX: focus sur le premier champ
+        const firstInput = document.querySelector('input[type="text"], input[type="email"]');
+        if (firstInput) {
+            firstInput.focus();
+        }
+    });
+
+    // Modal functions
+    function openPasswordResetModal() {
+        document.getElementById('passwordResetModal').style.display = 'block';
+    }
+
+    function closePasswordResetModal() {
+        document.getElementById('passwordResetModal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('passwordResetModal');
+        if (event.target === modal) {
+            closePasswordResetModal();
+        }
+    }
+
+    // Handle password reset form submission
+    document.getElementById('passwordResetForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const email = formData.get('email');
+        const submitButton = this.querySelector('button[type="submit"]');
+        const originalText = submitButton.innerHTML;
+        
+        // Show loading state
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Envoi en cours...';
+        submitButton.disabled = true;
+        
+        fetch(this.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showMessage('Un email de réinitialisation a été envoyé à ' + email, 'success');
+                closePasswordResetModal();
+                this.reset();
+            } else {
+                showMessage(data.error || 'Aucun compte trouvé avec cette adresse email', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showMessage('Une erreur est survenue lors de l\'envoi. Veuillez réessayer.', 'error');
+        })
+        .finally(() => {
+            // Reset button state
+            submitButton.innerHTML = originalText;
+            submitButton.disabled = false;
+        });
+    });
+
+    function showMessage(message, type) {
+        // Create message element
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `p-4 mb-4 rounded-lg border-l-4 ${
+            type === 'success' 
+                ? 'text-green-700 bg-green-100 border-green-500' 
+                : 'text-red-700 bg-red-100 border-red-500'
+        }`;
+        
+        messageDiv.innerHTML = `
+            <div class="flex items-center">
+                <i class="mr-2 fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                <strong class="font-medium">${message}</strong>
+            </div>
+        `;
+        
+        // Insert at the top of the form container
+        const formContainer = document.querySelector('.form-container');
+        const existingMessages = formContainer.querySelectorAll('[class*="bg-"]');
+        
+        // Remove existing messages (but keep session messages)
+        existingMessages.forEach(msg => {
+            if (!msg.id.includes('session-message')) {
+                msg.remove();
+            }
+        });
+        
+        // Insert new message after any session message
+        const sessionMessage = document.getElementById('session-message');
+        if (sessionMessage) {
+            sessionMessage.after(messageDiv);
+        } else {
+            formContainer.insertBefore(messageDiv, formContainer.querySelector('form'));
+        }
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (messageDiv.parentNode) {
+                messageDiv.remove();
+            }
+        }, 5000);
+    }
+
+    // Gestion améliorée des erreurs de formulaire
+    document.querySelectorAll('.form-input').forEach(input => {
+        input.addEventListener('input', function() {
+            if (this.classList.contains('border-red-300')) {
+                this.classList.remove('border-red-300');
+                this.classList.add('border-gray-300');
+            }
+        });
+    });
+    </script>
+</body>
+</html>

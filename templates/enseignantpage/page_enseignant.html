@@ -1,0 +1,355 @@
+{% extends 'enseignantpage/base_enseignant.html' %}
+
+{% load static %}
+
+{% block title %}Mes Enseignements - Smart Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+:root {
+    --primary-gradient: linear-gradient(180deg, #0a1f35 0%, #154169 50%, #0f2d4a 100%);
+    --primary-color: #154169;
+    --primary-dark: #0a1f35;
+    --accent-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --light-bg: #f8f9fc;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* ==== Structure générale ==== */
+.page-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 1rem 0;
+}
+.page-heading {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    text-align: center;
+}
+.page-heading h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+.alert-enhanced {
+    border: none;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 0.5rem 0;
+    box-shadow: var(--shadow-light);
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left: 4px solid var(--accent-color);
+}
+
+/* ==== Cards statistiques ==== */
+.stats-card {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    transition: all 0.3s ease;
+    border: none;
+    margin-bottom: 1rem;
+}
+.stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-heavy);
+}
+.stats-number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+.stats-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+/* ==== Conteneur principal ==== */
+.main-container {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    margin-top: 1.5rem;
+}
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+.btn-enhanced {
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border: none;
+}
+.btn-primary-enhanced {
+    background: var(--primary-gradient);
+    color: white;
+}
+.btn-success-enhanced {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+/* ==== Formulaire de recherche ==== */
+.search-container {
+    background: #f8f9fc;
+    border-radius: 10px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+}
+.search-input {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+/* ==== Tableau ==== */
+.table-responsive-wrapper {
+    overflow-x: auto;
+    margin-top: 1rem;
+    border-radius: 12px;
+}
+.table-enhanced {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+.table-enhanced thead th {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 0.75rem;
+    text-align: center;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+.table-enhanced tbody td {
+    padding: 0.75rem;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+/* ==== Responsive ==== */
+@media (max-width: 992px) {
+    .stats-card {
+        text-align: center;
+    }
+    .section-header {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+@media (max-width: 768px) {
+    .table-enhanced thead {
+        display: none; /* Cacher l’en-tête sur mobile */
+    }
+    .table-enhanced tbody td {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 0.5rem;
+        border-bottom: 1px solid #f1f3f4;
+    }
+    .table-enhanced tbody tr {
+        margin-bottom: 1rem;
+        display: block;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 0.5rem;
+        background: #fff;
+    }
+    .table-enhanced tbody td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: var(--primary-dark);
+        display: block;
+        margin-bottom: 0.3rem;
+    }
+}
+@media (max-width: 480px) {
+    .page-heading h3 {
+        font-size: 1.2rem;
+    }
+    .stats-number {
+        font-size: 1.4rem;
+    }
+    .stats-label {
+        font-size: 0.8rem;
+    }
+    .btn-enhanced {
+        width: 100%;
+        text-align: center;
+        margin-top: 0.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container">
+        <div class="page-heading">
+            <h3><i class="fas fa-chalkboard-teacher me-2"></i>Mes Enseignements</h3>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert-enhanced">
+                    <i class="fas fa-check-circle me-2"></i>{{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="row justify-content-center">
+            <div class="col-xl-4 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-label">Total Enseignements</div>
+                    <div class="stats-number">{{ total_enseignements }}</div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-label">V.H. Planifié</div>
+                    <div class="stats-number">{{ total_volume_horaire_planifie }}h</div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6">
+                <div class="stats-card">
+                    <div class="stats-label">Volume Horaire Total</div>
+                    <div class="stats-number">{{ total_volume_horaire }}h</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div class="section-header">
+                <h4 class="section-title">Liste de mes Enseignements</h4>
+                <a href="{% url 'theme:exporter_enseignements_enseignant' %}" class="btn btn-primary-enhanced btn-enhanced">
+                    <i class="fas fa-file-pdf me-2"></i>Exporter PDF
+                </a>
+            </div>
+
+            <div class="search-container">
+                <form method="post" class="d-flex w-100 flex-wrap gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="search">
+                    <input type="search" name="query" class="search-input" placeholder="Rechercher un enseignement..." value="{{ search_query }}">
+                    <button class="btn btn-success-enhanced btn-enhanced" type="submit">
+                        <i class="fas fa-search me-2"></i>Rechercher
+                    </button>
+                </form>
+            </div>
+
+            <div class="table-responsive-wrapper">
+                <table class="table-enhanced">
+                    <thead>
+                        <tr>
+                            <th>UE(s)</th>
+                            <th>Semestre</th>
+                            <th>Volume Horaire</th>
+                            <th>V.H. Planifié</th>
+                            <th>Étudiants</th>
+                            <th>Année</th>
+                            <th>Option(s)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enseignement in enseignements %}
+                        <tr>
+                            <td data-label="UE(s)">{{ enseignement.ue.code }} - ({{enseignement.ue.filiere.nom}} | {{ enseignement.ue.filiere.niveau }})</td>
+                            <td data-label="Semestre">{{ enseignement.semestre }}</td>
+                            <td data-label="Volume Horaire">{{ enseignement.volume_horaire }}h</td>
+                            <td data-label="V.H. Planifié">{{ enseignement.volume_horaire_planifie }}h</td>
+                            <td data-label="Étudiants">{{ enseignement.nombre_etudiants }} étudiant(s)</td>
+                            <td data-label="Année">{{ enseignement.annee_academique }}</td>
+                            <td data-label="Option(s)">{{ enseignement.ue.options|default:"Non spécifié" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">Aucun enseignement trouvé.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-3 alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Mode consultation uniquement</strong> - Vous pouvez visualiser vos enseignements mais pas les modifier.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Variables globales pour la pagination
+let currentPage = 1;
+const itemsPerPage = 10;
+
+// Fonction pour afficher le chargement
+function showLoading() {
+    document.getElementById('loading-indicator').style.display = 'block';
+    document.querySelector('.table-enhanced').style.opacity = '0.5';
+}
+
+// Fonction pour cacher le chargement
+function hideLoading() {
+    document.getElementById('loading-indicator').style.display = 'none';
+    document.querySelector('.table-enhanced').style.opacity = '1';
+}
+
+// Fonction utilitaire pour débouncer
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Gestion des erreurs
+function handleError(error, context = '') {
+    console.error(`Erreur ${context}:`, error);
+    hideLoading();
+}
+
+// Initialisation au chargement de la page
+document.addEventListener('DOMContentLoaded', function() {
+    // Masquer l'indicateur de chargement
+    hideLoading();
+});
+</script>
+{% endblock %}

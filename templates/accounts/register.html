@@ -1,0 +1,300 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - SmartPlanU</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-color: #3A3B5B;
+            --light-color: #90B0FF;
+            --background-gray: #F0F2F5;
+        }
+       body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--background-gray);
+    background-image: url('https://images.unsplash.com/photo-1531545514256-b1400bc00f31?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80');
+    background-size: cover;
+    background-position: center;
+    position: relative; /* Nécessaire pour le pseudo-élément */
+    }
+
+    /* Ajoutez ce pseudo-élément pour le flou */
+    body::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: inherit;
+        background-size: cover;
+        background-position: center;
+        filter: blur(4px);
+        z-index: -1;
+    }
+        .form-container {
+            background-color: rgba(255, 255, 255, 0.92);
+            border-radius: 12px;
+        }
+        
+        .form-input {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            padding: 0.75rem 1rem 0.75rem 2.2rem;
+            border: 1px solid #e5e7eb;
+            width: 100%;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+        
+        .form-input::placeholder {
+            text-align: left;
+            opacity: 1;
+            color: #9CA3AF;
+        }
+        
+        .form-input:focus {
+            border-color: var(--light-color);
+            box-shadow: 0 0 0 3px rgba(144, 176, 255, 0.4);
+            outline: none;
+        }
+        
+        .btn-primary {
+            transition: all 0.3s ease;
+            background-image: linear-gradient(to right, var(--dark-color), var(--light-color));
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary:hover {
+            background-image: linear-gradient(to right, var(--light-color), var(--dark-color));
+            transform: translateY(-1px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .header-gradient {
+            background-image: linear-gradient(to right, var(--dark-color), var(--light-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9CA3AF;
+            pointer-events: none;
+            font-size: 1rem;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9CA3AF;
+            cursor: pointer;
+        }
+
+        select.form-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239CA3AF' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+            padding-left: 2.2rem;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-lg mx-auto form-container shadow-2xl p-8">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold header-gradient">SmartPlanU</h1>
+            <p class="mt-2 text-gray-600">Votre plateforme de gestion universitaire intelligente</p>
+        </div>
+        
+        <div class="mb-6 text-center">
+            <h2 class="text-xl font-semibold text-gray-800">Inscription</h2>
+            <p class="text-gray-500 text-sm">Créez votre compte en quelques secondes</p>
+        </div>
+        
+        <div id="register-form">
+            {% if form.errors %}
+                <div class="p-4 mb-4 text-red-700 bg-red-100 border-l-4 border-red-500 rounded-lg">
+                    <div class="flex items-center">
+                        <i class="mr-2 fas fa-exclamation-circle"></i>
+                        <strong class="font-medium">Veuillez corriger les erreurs ci-dessous :</strong>
+                    </div>
+                    <ul class="mt-2 ml-6 list-disc">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li>{{ field.label }}: {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div class="relative">
+                        <label for="{{ form.first_name.id_for_label }}" class="block mb-2 text-sm font-medium text-gray-700">{{ form.first_name.label }} <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" name="first_name" id="id_first_name" class="form-input" placeholder="Votre prénom" required>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <label for="{{ form.last_name.id_for_label }}" class="block mb-2 text-sm font-medium text-gray-700">{{ form.last_name.label }} <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" name="last_name" id="id_last_name" class="form-input" placeholder="Votre nom" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="relative">
+                    <label for="{{ form.email.id_for_label }}" class="block mb-2 text-sm font-medium text-gray-700">{{ form.email.label }} <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" name="email" id="id_email" class="form-input" placeholder="Votre email" required>
+                    </div>
+                    <div id="email-validation" class="mt-1 text-sm"></div>
+                </div>
+                
+                <div class="relative">
+                    <label for="{{ form.filiere.id_for_label }}" class="block mb-2 text-sm font-medium text-gray-700">{{ form.filiere.label }} <span class="text-red-500">*</span></label>
+                    <div class="relative ">
+                        <i class="fas fa-graduation-cap input-icon"></i>
+                        
+                                {{ form.filiere }}
+                            
+                    </div>
+                </div>
+                
+                <div class="relative">
+                    <label for="{{ form.matricule.id_for_label }}" class="block mb-2 text-sm font-medium text-gray-700">{{ form.matricule.label }}</label>
+                    <div class="relative">
+                        <i class="fas fa-id-card input-icon"></i>
+                        <input type="text" name="matricule" id="id_matricule" class="form-input" placeholder="Votre matricule">
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <label for="{{ form.sexe.id_for_label }}" class="block mb-2 text-sm font-medium text-gray-700">{{ form.sexe.label }} <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <i class="fas fa-venus-mars input-icon"></i>
+                        <select name="sexe" id="id_sexe" class="form-input" required>
+                            <option value="">Sélectionnez votre sexe</option>
+                            <option value="M">Masculin</option>
+                            <option value="F">Féminin</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div class="relative">
+                        <label for="{{ form.password1.id_for_label }}" class="block mb-2 text-sm font-medium text-gray-700">{{ form.password1.label }} <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" name="password1" id="id_password1" class="form-input" placeholder="Mot de passe" required>
+                            <i class="password-toggle fas fa-eye" onclick="togglePassword('id_password1', this)"></i>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <label for="{{ form.password2.id_for_label }}" class="block mb-2 text-sm font-medium text-gray-700">{{ form.password2.label }} <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" name="password2" id="id_password2" class="form-input" placeholder="Confirmez" required>
+                            <i class="password-toggle fas fa-eye" onclick="togglePassword('id_password2', this)"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pt-4">
+                    <button type="submit" class="w-full px-4 py-3 font-semibold text-white rounded-lg shadow-md btn-primary">
+                        <i class="mr-2 fas fa-user-plus"></i>
+                        Créer mon compte
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600">
+                    Déjà un compte ? 
+                    <a href="{% url 'accounts:login' %}" class="font-semibold text-[var(--dark-color)] hover:underline">
+                        Connectez-vous ici
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ajout des placeholders
+        document.addEventListener('DOMContentLoaded', function() {
+            const placeholders = {
+                'id_first_name': 'Votre prénom',
+                'id_last_name': 'Votre nom',
+                'id_email': 'Votre email',
+                'id_filiere': 'Choisissez votre filière',
+                'id_matricule': 'Votre matricule',
+                'id_password1': 'Mot de passe',
+                'id_password2': 'Confirmez'
+            };
+            
+            for (const [id, text] of Object.entries(placeholders)) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.placeholder = text;
+                }
+            }
+        });
+
+        // Validation d'email en temps réel
+        document.getElementById('id_email').addEventListener('blur', function() {
+            const email = this.value;
+            const validationDiv = document.getElementById('email-validation');
+            
+            if (email) {
+                fetch(`/accounts/validate-email/?email=${encodeURIComponent(email)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        validationDiv.innerHTML = data.html;
+                    });
+            } else {
+                validationDiv.innerHTML = '';
+            }
+        });
+        
+        // Fonction pour basculer la visibilité du mot de passe
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+    </script>
+</body>
+</html>

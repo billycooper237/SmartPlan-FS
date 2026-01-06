@@ -1,0 +1,571 @@
+{% extends 'administrateur/base_simple.html' %}
+{% load static %}
+
+{% block title %}Planifier Emploi du Temps{% endblock %}
+
+{% block extra_css %}
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+:root {
+    --primary-gradient: linear-gradient(180deg, #0a1f35 0%, #154169 50%, #0f2d4a 100%);
+    --primary-color: #154169;
+    --primary-dark: #0a1f35;
+    --accent-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --light-bg: #f8f9fc;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.page-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 1rem 0;
+}
+
+.page-heading {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+    overflow: hidden;
+}
+
+.page-heading h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.btn-enhanced {
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn-primary-enhanced {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 4px 15px rgba(21, 65, 105, 0.3);
+}
+
+.btn-primary-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(21, 65, 105, 0.4);
+    color: white;
+}
+
+.btn-success-enhanced {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+    color: white;
+}
+
+.form-control-enhanced {
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    transition: all 0.3s ease;
+    background: white;
+    font-size: 0.9rem;
+    width: 100%;
+}
+
+.form-control-enhanced:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(21, 65, 105, 0.1);
+    outline: none;
+}
+
+.edt-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    box-shadow: var(--shadow-light);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.edt-table th {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1rem;
+    text-align: center;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.edt-table td {
+    padding: 0.75rem;
+    border: 1px solid #e9ecef;
+    text-align: center;
+    vertical-align: middle;
+    transition: all 0.3s ease;
+}
+
+.horaire-input {
+    font-weight: 600;
+    background-color: #f8f9fa;
+}
+
+.btn-gradient-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    border: none;
+    color: white;
+}
+
+.btn-gradient-success:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-heading h3 {
+        font-size: 1.5rem;
+    }
+    
+    .main-container {
+        padding: 1rem;
+    }
+    
+    .edt-table {
+        font-size: 0.8rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="p-3 mb-4 bg-white rounded shadow d-flex justify-content-between align-items-center">
+        <h1 class="mb-0 h3 text-dark fw-bold">
+            <i class="fas fa-calendar-plus me-2 text-primary"></i>
+            Planifier un nouvel emploi du temps
+        </h1>
+        <div>
+            <a href="{% url 'theme:emplois_temps' %}" class="shadow btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left fa-sm me-1"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <!-- Messages Django -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Formulaire de planification -->
+    <div class="shadow card">
+        <div class="card-body">
+            <form method="POST" action="{% url 'theme:store_emploi' %}" id="planningForm">
+                {% csrf_token %}
+                <input type="hidden" name="filiere_id" value="{{ filiere.id }}">
+                <input type="hidden" name="semestre" value="{{ semestre }}">
+
+                <!-- Formulaire de configuration -->
+                <div class="mb-4 row">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-book me-2"></i>Filière
+                        </label>
+                        <select name="filiere_id" class="form-select form-control-enhanced" required disabled>
+                            <option value="{{ filiere.id }}">{{ filiere.nom }} Niveau {{ filiere.niveau }}</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-door-open me-2"></i>Salle
+                        </label>
+                        <select name="salle_id" id="salle-select" class="form-select form-control-enhanced" required>
+                            <option value="">-- Sélectionner une salle --</option>
+                            {% for salle in salles %}
+                                <option value="{{ salle.id }}">
+                                    {{ salle.nom }} | {{ salle.capacite }} étudiants | {{ salle.campus.nom }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-calendar me-2"></i>Semestre
+                        </label>
+                        <select name="semestre" class="form-select form-control-enhanced" required disabled>
+                            <option value="{{ semestre }}">Semestre {{ semestre }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Période de planification -->
+                <div class="mb-4 row">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-calendar-day me-2"></i>Date de début
+                        </label>
+                        <input type="date" name="date_debut" class="form-control form-control-enhanced" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-calendar-check me-2"></i>Date de fin
+                        </label>
+                        <input type="date" name="date_fin" class="form-control form-control-enhanced" required>
+                    </div>
+                </div>
+
+                <!-- Boutons de contrôle du tableau -->
+                <div class="mb-3 text-center">
+                    <button type="button" id="addRow" class="btn btn-success btn-sm me-2">
+                        <i class="fas fa-plus me-1"></i> Ajouter une ligne
+                    </button>
+                    <button type="button" id="removeRow" class="btn btn-danger btn-sm">
+                        <i class="fas fa-minus me-1"></i> Supprimer la dernière ligne
+                    </button>
+                </div>
+
+                <!-- Tableau de planification -->
+                <div class="table-responsive">
+                    <table id="edtTable" class="table align-middle table-bordered table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th width="15%">
+                                    <i class="fas fa-clock me-1"></i>Horaire
+                                </th>
+                                <th width="12.5%">
+                                    <i class="fas fa-calendar-day me-1"></i>Lundi
+                                </th>
+                                <th width="12.5%">
+                                    <i class="fas fa-calendar-day me-1"></i>Mardi
+                                </th>
+                                <th width="12.5%">
+                                    <i class="fas fa-calendar-day me-1"></i>Mercredi
+                                </th>
+                                <th width="12.5%">
+                                    <i class="fas fa-calendar-day me-1"></i>Jeudi
+                                </th>
+                                <th width="12.5%">
+                                    <i class="fas fa-calendar-day me-1"></i>Vendredi
+                                </th>
+                                <th width="12.5%">
+                                    <i class="fas fa-calendar-day me-1"></i>Samedi
+                                </th>
+                                <th width="12.5%">
+                                    <i class="fas fa-calendar-day me-1"></i>Dimanche
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="edtTableBody">
+                            <tr>
+                                <th class="bg-light">
+                                    <input type="text" class="form-control fw-bold horaire-input" name="horaires[]" value="08h - 10h">
+                                </th>
+                                {% for jour_index in jours %}
+                                    <td>
+                                        <select name="enseignement_id_0_{{ jour_index }}" class="form-select form-select-sm">
+                                            <option value="">-- Enseignement --</option>
+                                            {% for enseignement in enseignements %}
+                                                <option value="{{ enseignement.id }}">
+                                                    {{ enseignement.get_ues_display }} | {{ enseignement.get_enseignants_display }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            <tr>
+                                <th class="bg-light">
+                                    <input type="text" class="form-control fw-bold horaire-input" name="horaires[]" value="10h - 12h">
+                                </th>
+                                {% for jour_index in jours %}
+                                    <td>
+                                        <select name="enseignement_id_1_{{ jour_index }}" class="form-select form-select-sm">
+                                            <option value="">-- Enseignement --</option>
+                                            {% for enseignement in enseignements %}
+                                                <option value="{{ enseignement.id }}">
+                                                    {{ enseignement.get_ues_display }} | {{ enseignement.get_enseignants_display }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            <tr>
+                                <th class="bg-light">
+                                    <input type="text" class="form-control fw-bold horaire-input" name="horaires[]" value="13h - 15h">
+                                </th>
+                                {% for jour_index in jours %}
+                                    <td>
+                                        <select name="enseignement_id_2_{{ jour_index }}" class="form-select form-select-sm">
+                                            <option value="">-- Enseignement --</option>
+                                            {% for enseignement in enseignements %}
+                                                <option value="{{ enseignement.id }}">
+                                                    {{ enseignement.get_ues_display }} | {{ enseignement.get_enseignants_display }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            <tr>
+                                <th class="bg-light">
+                                    <input type="text" class="form-control fw-bold horaire-input" name="horaires[]" value="15h - 17h">
+                                </th>
+                                {% for jour_index in jours %}
+                                    <td>
+                                        <select name="enseignement_id_3_{{ jour_index }}" class="form-select form-select-sm">
+                                            <option value="">-- Enseignement --</option>
+                                            {% for enseignement in enseignements %}
+                                                <option value="{{ enseignement.id }}">
+                                                    {{ enseignement.get_ues_display }} | {{ enseignement.get_enseignants_display }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Informations sur la filière -->
+                <div class="mt-3 alert alert-info">
+                    <h6 class="mb-2 fw-bold">
+                        <i class="fas fa-info-circle me-2"></i>Informations
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Filière :</strong> {{ filiere.nom }}<br>
+                            <strong>Niveau :</strong> {{ filiere.niveau }}<br>
+                            <strong>Semestre :</strong> {{ semestre }} <br>
+                            <strong>Etudiants :</strong> {{ filiere.nombre_etudiants }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Enseignements disponibles :</strong> {{ enseignements|length }}<br>
+                            <strong>Salles libres :</strong> {{ salles.count }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <button type="submit" class="btn btn-success btn-lg btn-gradient-success">
+                        <i class="fas fa-save me-2"></i> Enregistrer l'emploi du temps
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% if request.session.salle_warning %}
+<!-- Modal Alerte Capacité Salle -->
+<div class="modal fade show" id="salleWarningModal" tabindex="-1" aria-labelledby="salleWarningLabel" aria-modal="true" style="display:block;">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-warning">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title" id="salleWarningLabel">
+          <i class="fas fa-exclamation-triangle me-2"></i>Capacité salle dépassée
+        </h5>
+      </div>
+      <div class="modal-body">
+        <p>
+          ⚠️ L’enseignement <strong>{{ request.session.salle_warning.enseignement }}</strong> 
+          compte <strong>{{ request.session.salle_warning.nb_etudiants }}</strong> étudiants.<br>
+          La salle <strong>{{ request.session.salle_warning.salle }}</strong> 
+          a une capacité maximale de <strong>{{ request.session.salle_warning.capacite }}</strong> étudiants.
+        </p>
+        <p class="mb-0">Voulez-vous continuer malgré ce conflit ?</p>
+      </div>
+      <div class="modal-footer">
+        <!-- Bouton Annuler -->
+        <a href="{% url 'theme:show_add_emploi' %}?filiere_id={{ request.session.salle_warning.filiere_id }}&semestre={{ request.session.salle_warning.semestre }}" 
+           class="btn btn-secondary">
+          <i class="fas fa-times me-1"></i> Annuler
+        </a>
+        <!-- Bouton Continuer -->
+        <form method="post" action="{% url 'theme:store_emploi' %}">
+          {% csrf_token %}
+          <input type="hidden" name="force_creation" value="1">
+          <input type="hidden" name="filiere_id" value="{{ request.session.salle_warning.filiere_id }}">
+          <input type="hidden" name="semestre" value="{{ request.session.salle_warning.semestre }}">
+          <input type="hidden" name="salle_id" value="{{ request.session.salle_warning.salle_id }}">
+          <input type="hidden" name="date_debut" value="{{ request.session.salle_warning.date_debut }}">
+          <input type="hidden" name="date_fin" value="{{ request.session.salle_warning.date_fin }}">
+          <input type="hidden" name="horaires[]" value="{{ request.session.salle_warning.horaire }}">
+          <input type="hidden" name="enseignement_id_0_{{ request.session.salle_warning.jour_index }}" value="{{ request.session.salle_warning.enseignement_id }}">
+          <button type="submit" class="btn btn-warning">
+            <i class="fas fa-check me-1"></i> Continuer quand même
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% block extra_js %}
+<script>
+// Configuration des enseignements disponibles
+const enseignementsOptions = [
+    {% for enseignement in enseignements %}
+    {
+        id: {{ enseignement.id }},
+        display: "{{ enseignement.get_ues_display|escapejs }} | {{ enseignement.get_enseignants_display|escapejs }}"
+    },
+    {% endfor %}
+];
+
+// Fonction pour générer les options d'enseignement
+function generateEnseignementOptions() {
+    let options = '<option value="">-- Enseignement --</option>';
+    enseignementsOptions.forEach(function(ens) {
+        options += `<option value="${ens.id}">${ens.display}</option>`;
+    });
+    return options;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestionnaires pour ajouter/supprimer des lignes
+    const addRowBtn = document.getElementById('addRow');
+    const removeRowBtn = document.getElementById('removeRow');
+    
+    if (addRowBtn) {
+        addRowBtn.addEventListener('click', function() {
+            addTableRow();
+        });
+    }
+    
+    if (removeRowBtn) {
+        removeRowBtn.addEventListener('click', function() {
+            removeTableRow();
+        });
+    }
+    
+    // Validation du formulaire
+    const planningForm = document.getElementById('planningForm');
+    if (planningForm) {
+        planningForm.addEventListener('submit', function(e) {
+            if (!validatePlanningForm()) {
+                e.preventDefault();
+            }
+        });
+    }
+});
+
+// Fonction pour ajouter une ligne au tableau
+function addTableRow() {
+    const tbody = document.getElementById('edtTableBody');
+    if (!tbody) return;
+    
+    const rowCount = tbody.rows.length;
+    const newRow = tbody.insertRow();
+    
+    // Cellule horaire
+    const horaireCell = newRow.insertCell();
+    horaireCell.className = 'bg-light';
+    horaireCell.innerHTML = '<input type="text" name="horaires[]" class="form-control fw-bold horaire-input" value="Nouvel horaire">';
+    
+    // Ajouter les cellules pour chaque jour (7 jours)
+    for (let jour = 0; jour < 7; jour++) {
+        const cell = newRow.insertCell();
+        cell.innerHTML = '<select name="enseignement_id_' + rowCount + '_' + jour + '" class="form-select form-select-sm">' + generateEnseignementOptions() + '</select>';
+    }
+}
+
+// Fonction pour supprimer une ligne du tableau
+function removeTableRow() {
+    const tbody = document.getElementById('edtTableBody');
+    if (!tbody || tbody.rows.length <= 2) {
+        alert('Il faut au moins une ligne dans l\'emploi du temps !');
+        return;
+    }
+    
+    tbody.deleteRow(-1);
+}
+
+// Fonction de validation du formulaire de planification
+function validatePlanningForm() {
+    const dateDebut = document.querySelector('input[name="date_debut"]');
+    const dateFin = document.querySelector('input[name="date_fin"]');
+    const salleId = document.querySelector('select[name="salle_id"]');
+    
+    if (!dateDebut || !dateDebut.value) {
+        alert('Veuillez renseigner la date de début !');
+        return false;
+    }
+    
+    if (!dateFin || !dateFin.value) {
+        alert('Veuillez renseigner la date de fin !');
+        return false;
+    }
+    
+    if (new Date(dateDebut.value) > new Date(dateFin.value)) {
+        alert('La date de début doit être antérieure à la date de fin !');
+        return false;
+    }
+    
+    if (!salleId || !salleId.value) {
+        alert('Veuillez sélectionner une salle !');
+        return false;
+    }
+    
+    // Vérifier qu'au moins un enseignement est sélectionné
+    const enseignementSelects = document.querySelectorAll('select[name^="enseignement_id"]');
+    let hasSelection = false;
+    
+    enseignementSelects.forEach(function(select) {
+        if (select.value) {
+            hasSelection = true;
+        }
+    });
+    
+    if (!hasSelection) {
+        alert('Veuillez sélectionner au moins un enseignement dans au moins une case !');
+        return false;
+    }
+    
+    return confirm('Êtes-vous sûr de vouloir enregistrer cet emploi du temps ?');
+}
+// Forcer l'ouverture automatique du modal au chargement
+  document.addEventListener("DOMContentLoaded", function () {
+    var modal = new bootstrap.Modal(document.getElementById("salleWarningModal"));
+    modal.show();
+
+    // Auto-clear de la variable de session après affichage
+    fetch("{% url 'theme:clear_salle_warning' %}", {method: "POST", headers: {"X-CSRFToken": "{{ csrf_token }}"}})
+  });
+</script>
+{% endblock %}
+{% endblock %}

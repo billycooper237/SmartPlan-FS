@@ -1,0 +1,1278 @@
+{% extends 'administrateur/base_simple.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+    .table thead {
+        background-color: #f8f9fa;
+        color: #212529;
+        border-bottom: 2px solid #dee2e6;
+    }
+    .btn-edit {
+        background-color: #198754;
+        color: white;
+    }
+    .btn-edit:hover {
+        background-color: #146c43;
+        color: white;
+    }
+    .card {
+        border-radius: 10px;
+        box-shadow: 0px 6px 18px rgba(2,6,23,0.06);
+        border: 0;
+    }
+    .bg-gradient-primary-test {
+        background-color: #002B5C;
+    }
+    /* responsive chart heights using CSS variables */
+    :root {
+        --chart-height: 300px;
+        --chart-height-large: 420px;
+    }
+    .chart-container {
+        position: relative;
+        height: var(--chart-height);
+        width: 100%;
+    }
+    .chart-container-large {
+        position: relative;
+        height: var(--chart-height-large);
+        width: 100%;
+    }
+    .filter-section {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    .trend-up {
+        color: #28a745;
+    }
+    .trend-down {
+        color: #dc3545;
+    }
+    .trend-neutral {
+        color: #6c757d;
+    }
+    .alert-overbooking {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+    }
+    .alert-overbooking h6 {
+        color: #856404;
+        margin-bottom: 10px;
+    }
+    .alert-overbooking .campus-alert {
+        background: rgba(220, 53, 69, 0.06);
+        border: 1px solid #f8d7da;
+        border-radius: 6px;
+        padding: 10px;
+        margin: 5px 0;
+    }
+
+    /* Mobile responsiveness: reduce chart heights on small screens */
+    @media (max-width: 1200px) {
+        :root { --chart-height: 280px; --chart-height-large: 360px; }        
+    }
+    @media (max-width: 768px) {
+        :root { --chart-height: 220px; --chart-height-large: 280px; }
+        .card { padding: 10px; }
+        .chart-container, .chart-container-large { height: var(--chart-height); }
+        .card-header h6 { font-size: 0.9rem; }
+        .stats-value { font-size: 1.5rem; }
+    }
+    @media (max-width: 480px) {
+        :root { --chart-height: 180px; --chart-height-large: 220px; }
+        .table thead { font-size: 11px; }
+        .table td, .table th { font-size: 11px; padding: 4px; }
+        .card-header { padding: 10px; }
+        .card-body { padding: 10px; }
+        .btn { font-size: 0.8rem; padding: 5px 10px; }
+        .h5 { font-size: 1rem; }
+        .h3 { font-size: 1.3rem; }
+    }
+    @media (max-width: 360px) {
+        :root { --chart-height: 150px; --chart-height-large: 180px; }
+        .container-fluid { padding: 5px; }
+        .row { margin-left: -5px; margin-right: -5px; }
+        .col-xl-3, .col-md-6 { padding-left: 5px; padding-right: 5px; }
+        .card { margin-bottom: 10px; }
+    }
+
+    /* subtle header accent */
+    .card-header { background: linear-gradient(90deg, rgba(0,43,92,0.06), rgba(2,6,23,0.02)); border-bottom: none; }
+    .small-muted { color: #6c757d; font-size: 0.85rem; }
+
+    /* Navigation link for maps */
+    .nav-link-maps {
+        background: linear-gradient(135deg, #002B5C 0%, #0044cc 100%);
+        color: white !important;
+        border-radius: 8px;
+        padding: 10px 20px;
+        margin-left: 15px;
+        transition: all 0.3s ease;
+    }
+    .nav-link-maps:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,43,92,0.3);
+    }
+
+    /* Styles pour les nouveaux tableaux */
+    .stats-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .stats-value {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    .stats-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    .progress-lg {
+        height: 12px;
+        border-radius: 6px;
+    }
+    .table-modern {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .table-modern thead th {
+        background-color: transparent;
+        color: #212529;
+        border: none;
+        border-top: 2px solid #dee2e6;
+        border-bottom: 2px solid #dee2e6;
+        font-weight: 600;
+        padding: 15px;
+    }
+    .table-modern tbody tr {
+        transition: all 0.3s ease;
+    }
+    .table-modern tbody tr:hover {
+        background-color: rgba(0, 43, 92, 0.05);
+        transform: translateY(-1px);
+    }
+
+    /* Améliorations pour les graphiques */
+    .chart-wrapper {
+        position: relative;
+        width: 100%;
+        min-height: 200px;
+    }
+    .chart-fallback {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 40px 20px;
+        text-align: center;
+    }
+    .chart-fallback i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    /* Responsive pour les petits écrans */
+    @media (max-width: 576px) {
+        .d-sm-flex {
+            flex-direction: column;
+            gap: 10px;
+        }
+        .d-sm-flex .d-flex {
+            justify-content: center;
+        }
+        .stats-card {
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        .table-responsive {
+            font-size: 0.8rem;
+        }
+    }
+
+</style>
+{% endblock %}
+
+{% block title %}SmartPlanU.FS - Tableau de Bord Analytique{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Page Heading -->
+    <div class="mb-4 d-sm-flex align-items-center justify-content-between">
+        <h1 class="mb-0 text-gray-800 h3">Tableau de Bord Analytique</h1>
+    </div>
+
+    <!-- Ligne 1 KPI -->
+    <div class="row">
+        <!-- Total enseignants -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-primary h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-primary text-uppercase">Total des enseignants</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{ total_enseignant}}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-chalkboard-teacher fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total salles -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-success h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-success text-uppercase">Total des salles</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{ total_salle }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-door-open fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total UE -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-info h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-info text-uppercase">Total UE</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{total_cours}}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-book fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total étudiants -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-warning h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-warning text-uppercase">Total étudiants</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{total_etudiants}}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-user-graduate fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ligne 2 KPI -->
+    <div class="row">
+        <!-- Total matériels -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-secondary h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-secondary text-uppercase">Total matériels</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{ total_materiel }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-laptop fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total filières -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-dark h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-dark text-uppercase">Total filières</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{ total_filiere }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-graduation-cap fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total campus -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-danger h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-danger text-uppercase">Total campus</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{total_campus}}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-university fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total emails -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-info h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-info text-uppercase">Total emails envoyés</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{ total_emails }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-envelope fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ligne 3 KPI -->
+    <div class="row">
+        <!-- Total incidents -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-danger h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-danger text-uppercase">Total incidents</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{ total_incidents }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Indisponibilités -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-warning h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-warning text-uppercase">Total indisponibilités</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{ total_indisponibilite }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-ban fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Réservations validées -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-success h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-success text-uppercase">Réservations validées</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{ total_reservation_valide }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conflits -->
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card border-left-secondary h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="mb-1 text-xs font-weight-bold text-secondary text-uppercase">Conflits détectés</div>
+                            <div class="mb-0 text-gray-800 h5 font-weight-bold">{{ total_conflits }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-exclamation-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Graphiques Principaux -->
+    <div class="row">
+        <!-- Graphique 1: Occupation des salles par campus -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="mb-4 shadow card">
+                <div class="flex-row py-3 card-header d-flex align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Occupation des salles par campus</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink1" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink1">
+                            <a class="dropdown-item" href="#" data-chart-action="export" data-chart-id="occupationSallesChart">Exporter</a>
+                            <a class="dropdown-item" href="#" data-chart-action="fullscreen" data-chart-id="occupationSallesChart">Plein écran</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if occupation_campus_data %}
+                    <div class="chart-container">
+                        <canvas id="occupationSallesChart"></canvas>
+                    </div>
+                    {% else %}
+                    <div class="chart-fallback text-muted">
+                        <i class="fas fa-chart-bar"></i>
+                        <p>Aucune donnée d'occupation des salles disponible.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphique 2: Répartition des étudiants par filière -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="mb-4 shadow card">
+                <div class="flex-row py-3 card-header d-flex align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Répartition des étudiants par filière</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink2" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink2">
+                            <a class="dropdown-item" href="#" data-chart-action="export" data-chart-id="etudiantsFiliereChart">Exporter</a>
+                            <a class="dropdown-item" href="#" data-chart-action="fullscreen" data-chart-id="etudiantsFiliereChart">Plein écran</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if etudiants_par_filiere_data %}
+                    <div class="chart-container">
+                        <canvas id="etudiantsFiliereChart"></canvas>
+                    </div>
+                    {% else %}
+                    <div class="chart-fallback text-muted">
+                        <i class="fas fa-chart-pie"></i>
+                        <p>Aucune donnée sur la répartition des étudiants disponible.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Graphiques Secondaires -->
+    <div class="row">
+        <!-- Graphique 3: Évolution des réservations -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="mb-4 shadow card">
+                <div class="flex-row py-3 card-header d-flex align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Évolution des réservations</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink3">
+                            <a class="dropdown-item" href="#" data-chart-action="export" data-chart-id="reservationsChart">Exporter</a>
+                            <a class="dropdown-item" href="#" data-chart-action="fullscreen" data-chart-id="reservationsChart">Plein écran</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="reservationsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphique 4: Occupation des campus -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="mb-4 shadow card">
+                <div class="flex-row py-3 card-header d-flex align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Occupation des campus</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink4" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink4">
+                            <a class="dropdown-item" href="#" data-chart-action="export" data-chart-id="campusOccupationChart">Exporter</a>
+                            <a class="dropdown-item" href="#" data-chart-action="fullscreen" data-chart-id="campusOccupationChart">Plein écran</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if campus_occupation_data %}
+                    <div class="pt-4 pb-2 chart-pie">
+                        <canvas id="campusOccupationChart"></canvas>
+                    </div>
+                    {% else %}
+                    <div class="chart-fallback text-muted">
+                        <i class="fas fa-chart-pie"></i>
+                        <p>Aucune donnée d'occupation des campus disponible.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Graphiques Avancés -->
+    <div class="row">
+        <!-- Graphique 5: Charge horaire des enseignants -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="mb-4 shadow card">
+                <div class="flex-row py-3 card-header d-flex align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Charge horaire des enseignants (Top 10)</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink5" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink5">
+                            <a class="dropdown-item" href="#" data-chart-action="export" data-chart-id="enseignantChargeChart">Exporter</a>
+                            <a class="dropdown-item" href="#" data-chart-action="fullscreen" data-chart-id="enseignantChargeChart">Plein écran</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="enseignantChargeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphique 6: Répartition du matériel -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="mb-4 shadow card">
+                <div class="flex-row py-3 card-header d-flex align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Répartition du matériel par type</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink6" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink6">
+                            <a class="dropdown-item" href="#" data-chart-action="export" data-chart-id="materielChart">Exporter</a>
+                            <a class="dropdown-item" href="#" data-chart-action="fullscreen" data-chart-id="materielChart">Plein écran</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if materiel_par_type %}
+                    <div class="chart-container">
+                        <canvas id="materielChart"></canvas>
+                    </div>
+                    {% else %}
+                    <div class="chart-fallback text-muted">
+                        <i class="fas fa-box-open"></i>
+                        <p>Aucune donnée sur le matériel disponible.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Graphiques ajoutés: Emplois par mois et Croissance inscriptions -->
+    <div class="row">
+        <div class="col-xl-6 col-lg-6">
+            <div class="mb-4 shadow card">
+                <div class="py-3 card-header d-flex align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Emplois de temps par mois</h6>
+                    <small class="small-muted">Nombre d'emplois créés par mois</small>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="emploisMoisChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 col-lg-6">
+            <div class="mb-4 shadow card">
+                <div class="py-3 card-header d-flex align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Croissance des inscriptions</h6>
+                    <small class="small-muted">Nombre d'inscriptions cumulées par mois</small>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="inscriptionsGrowthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Tableaux Redesign Professionnel -->
+    <div class="row">
+        <!-- Tableau: Salles les plus programmées -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="mb-4 shadow card">
+                <div class="py-3 card-header d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Top 10 des salles les plus programmées</h6>
+                    <span class="badge bg-primary">Taux d'occupation</span>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 320px;">
+                        <canvas id="topSallesChart"></canvas>
+                    </div>
+                    <div class="mt-4 table-responsive">
+                        <table class="table table-modern table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Salle</th>
+                                    <th>Campus</th>
+                                    <th class="text-center">Taux</th>
+                                    <th class="text-end">Réservations</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for salle in salles_utilisees %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-door-open text-primary me-3"></i>
+                                            <div>
+                                                <strong>{{ salle.salle.nom }}</strong>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ salle.salle.campus.nom }}</td>
+                                    <td class="text-center">
+                                        <div class="d-flex align-items-center justify-content-center">
+                                            <div class="progress progress-lg me-2" style="width: 80px;">
+                                                <div class="progress-bar bg-success" style="width: {{ salle.taux_occupation }}%"></div>
+                                            </div>
+                                            <span class="fw-bold text-dark">{{ salle.taux_occupation }}%</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="badge bg-primary rounded-pill">{{ salle.nb_reservations }}</span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">
+                                        <i class="fas fa-door-open fa-2x mb-2"></i>
+                                        <p>Aucune donnée disponible</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau: Enseignants les plus programmés -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="mb-4 shadow card">
+                <div class="py-3 card-header d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Top 10 des enseignants les plus programmés</h6>
+                    <span class="badge bg-info">Volumes horaires</span>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 320px;">
+                        <canvas id="topEnseignantsChart"></canvas>
+                    </div>
+                    <div class="mt-4 table-responsive">
+                        <table class="table table-modern table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Enseignant</th>
+                                    <th class="text-end">Total Heures</th>
+                                    <th class="text-end">Planifié</th>
+                                    <th class="text-end">Réservations</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for enseignant in enseignants_actifs %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-user-tie text-info me-3"></i>
+                                            <div>
+                                                <strong>{{ enseignant.get_full_name }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ enseignant.specialite|default:"Non spécifié" }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="fw-bold text-success">{{ enseignant.total_heures|default:0 }}h</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="text-warning">{{ enseignant.heures_planifiees|default:0 }}h</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="badge bg-info rounded-pill">{{ enseignant.nb_reservations }}</span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">
+                                        <i class="fas fa-user-tie fa-2x mb-2"></i>
+                                        <p>Aucune donnée disponible</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Palette des emails envoyés -->
+    <div class="row">
+        <div class="col-12">
+            <div class="mb-4 shadow card">
+                <div class="py-3 card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Activité des emails envoyés</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        {% for email_type in emails_par_type %}
+                        <div class="col-auto mb-3">
+                            <div class="stats-card h-100" style="width: 220px;">
+                                <div class="stats-value">{{ email_type.total }}</div>
+                                <div class="stats-label">{{ email_type.type|title }} envoyés</div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-center text-muted py-4">
+                            <i class="fas fa-envelope fa-2x mb-2"></i>
+                            <p>Aucun email envoyé pour le moment</p>
+                        </div>
+                        {% endfor %}
+
+                        {% if emails_par_type %}
+                        <div class="col-md-6">
+                            <div class="p-3" style="background-color: #f8f9fa; border-radius: 8px;">
+                                <h5><i class="fas fa-info-circle me-2 text-primary"></i>À propos de l'activité</h5>
+                                <p class="small text-muted">
+                                    Cette section résume le nombre total d'e-mails de notification envoyés depuis le système.
+                                    Les e-mails sont regroupés par type, tels que les notifications pour les <strong>réservations</strong> de salle
+                                    et les mises à jour des <strong>emplois du temps</strong>.
+                                </p>
+                                <p class="small text-muted mb-0">
+                                    Cela permet de suivre l'activité de communication avec les enseignants.
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@1.2.1"></script>
+
+<script>
+    // Helper pour les mois
+    const monthNames = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Aoû", "Sep", "Oct", "Nov", "Déc"];
+
+    // Les couleurs pour le graphique d'occupation des campus sont maintenant définies directement dans la configuration du graphique.
+
+    // Données réelles depuis le contexte Django
+    const campusData = {
+        labels: [{% for campus in occupation_campus_data %}"{{ campus.campus }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+        occupation: [{% for campus in occupation_campus_data %}{{ campus.taux_occupation|stringformat:".1f" }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+    };
+
+    const filiereData = {
+        labels: [{% for filiere in etudiants_par_filiere_data %}"{{ filiere.nom }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+        pourcentages: [{% for filiere in etudiants_par_filiere_data %}{{ filiere.pourcentage|stringformat:".1f" }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+        etudiants: [{% for filiere in etudiants_par_filiere_data %}{{ filiere.total_etudiants }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+    };
+
+    const campusDistributionData = {
+        labels: [{% for campus in campus_distribution_data %}"{{ campus.campus }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+        pourcentages: [{% for campus in campus_distribution_data %}{{ campus.pourcentage|stringformat:".1f" }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+    };
+
+    const reservationData = {
+        dates: [{% for reservation in reservations_par_jour %}"{{ reservation.date|date:'d/m' }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+        counts: [{% for reservation in reservations_par_jour %}{{ reservation.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+        conflits: [{% for conflit in conflits_par_jour %}{{ conflit.count }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+    };
+
+    const chargeEnseignantsData = {
+        noms: [{% for enseignant in charge_enseignants %}"{{ enseignant.first_name|slice:':1' }}. {{ enseignant.last_name }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+        heures: [{% for enseignant in charge_enseignants %}{{ enseignant.total_heures|default:0 }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+        heures_planifiees: [{% for enseignant in charge_enseignants %}{{ enseignant.heures_planifiees|default:0|stringformat:".1f" }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+    };
+
+    const materielData = {
+        types: [{% for materiel in materiel_par_type %}"{{ materiel.type_materiel }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+        quantites: [{% for materiel in materiel_par_type %}{{ materiel.quantite_totale }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+    };
+
+    const emploisMoisData = {
+        labels: [{% for emploi in emplois_par_mois %}"{{ emploi.month }}"{% if not forloop.last %}, {% endif %}{% endfor %}].map(m => monthNames[parseInt(m)-1]),
+        counts: [{% for emploi in emplois_par_mois %}{{ emploi.count }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+    };
+
+    const inscriptionsData = {
+        labels: [{% for inscription in inscriptions_par_mois %}"{{ inscription.month }}"{% if not forloop.last %}, {% endif %}{% endfor %}].map(m => monthNames[parseInt(m)-1]),
+        counts: (() => {
+            const monthlyCounts = [{% for inscription in inscriptions_par_mois %}{{ inscription.count }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+            let cumulativeSum = 0;
+            return monthlyCounts.map(c => cumulativeSum += c);
+        })()
+    };
+
+    const sallesData = {
+        noms: [{% for salle in salles_utilisees %}"{{ salle.salle.nom }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+        taux: [{% for salle in salles_utilisees %}{{ salle.taux_occupation|stringformat:".1f" }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+    };
+
+    const enseignantsData = {
+        noms: [{% for enseignant in enseignants_actifs %}"{{ enseignant.first_name|slice:':1' }}. {{ enseignant.last_name }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+        total_heures: [{% for enseignant in enseignants_actifs %}{{ enseignant.total_heures|default:0 }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+        heures_planifiees: [{% for enseignant in enseignants_actifs %}{{ enseignant.heures_planifiees|default:0|stringformat:".1f" }}{% if not forloop.last %}, {% endif %}{% endfor %}]
+    };
+
+    // Références aux graphiques pour le redimensionnement
+    let charts = [];
+
+    function registerChart(chart) { 
+        charts.push(chart); 
+        return chart; 
+    }
+
+    // Configuration responsive pour Chart.js
+    Chart.defaults.maintainAspectRatio = false;
+    Chart.defaults.responsive = true;
+
+    // Initialisation des graphiques
+    document.addEventListener('DOMContentLoaded', function() {
+        // Chart 1: Occupation des salles par campus
+        if (document.getElementById("occupationSallesChart") && campusData.labels.length > 0) {
+            const ctxSalles = document.getElementById("occupationSallesChart").getContext("2d");
+            registerChart(new Chart(ctxSalles, {
+                type: "bar",
+                data: {
+                    labels: campusData.labels,
+                    datasets: [{
+                        label: "Taux d'occupation (%)",
+                        data: campusData.occupation,
+                        backgroundColor: "#002B5C",
+                        borderColor: "#001a3a",
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: { display: true, text: "Taux d'occupation (%)" }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    }
+                }
+            }));
+        }
+
+        // Chart 2: Répartition étudiants par filière
+        if (document.getElementById("etudiantsFiliereChart") && filiereData.labels.length > 0) {
+            const ctxEtudiants = document.getElementById("etudiantsFiliereChart").getContext("2d");
+            registerChart(new Chart(ctxEtudiants, {
+                type: "doughnut",
+                data: {
+                    labels: filiereData.labels,
+                    datasets: [{
+                        data: filiereData.pourcentages,
+                        backgroundColor: ["#0d6efd", "#198754", "#ffc107", "#dc3545", "#6f42c1", "#20c997", "#fd7e14", "#e83e8c", "#6c757d", "#0dcaf0"],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'right',
+                            labels: {
+                                boxWidth: 12,
+                                font: {
+                                    size: window.innerWidth < 768 ? 10 : 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    const etudiants = filiereData.etudiants[context.dataIndex];
+                                    return `${label}: ${value}% (${etudiants} étudiants)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            }));
+        }
+
+        // Chart 3: Évolution des réservations
+        if (document.getElementById("reservationsChart")) {
+            const ctxReservations = document.getElementById("reservationsChart").getContext("2d");
+            registerChart(new Chart(ctxReservations, {
+                type: "line",
+                data: {
+                    labels: reservationData.dates,
+                    datasets: [{
+                        label: "Réservations",
+                        data: reservationData.counts,
+                        borderColor: "#002B5C",
+                        backgroundColor: "rgba(0,43,92,0.10)",
+                        tension: 0.3,
+                        fill: true
+                    }, {
+                        label: "Conflits détectés",
+                        data: reservationData.conflits,
+                        borderColor: "#dc3545",
+                        backgroundColor: "rgba(220,53,69,0.06)",
+                        tension: 0.3,
+                        fill: true,
+                        borderDash: [5,5]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { 
+                        y: { 
+                            beginAtZero: true, 
+                            title: { display: true, text: "Nombre" },
+                            ticks: {
+                                stepSize: 1 // Force integer steps
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxTicksLimit: window.innerWidth < 768 ? 5 : 10
+                            }
+                        }
+                    }
+                }
+            }));
+        }
+
+                // Chart 4: Occupation des campus (pie)
+                if (document.getElementById("campusOccupationChart") && campusDistributionData.labels.length > 0) {
+                    const campusColors = [
+                        'rgba(13, 110, 253, 0.8)', // Bleu
+                        'rgba(40, 167, 69, 0.8)',  // Vert
+                        'rgba(255, 193, 7, 0.8)',   // Jaune
+                    ];
+                    const ctxCampus = document.getElementById("campusOccupationChart").getContext("2d");
+                    registerChart(new Chart(ctxCampus, {
+                        type: "pie", // Back to pie
+                        data: {
+                            labels: campusDistributionData.labels, // Use new data
+                            datasets: [{
+                                data: campusDistributionData.pourcentages, // Use new data
+                                backgroundColor: campusColors,
+                                borderWidth: 2,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: window.innerWidth < 768 ? 'bottom' : 'right',
+                                    labels: {
+                                        boxWidth: 12,
+                                        font: {
+                                            size: window.innerWidth < 768 ? 10 : 12
+                                        }
+                                    }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: ctx => `${ctx.label}: ${ctx.parsed}%`
+                                    }
+                                }
+                            }
+                        }
+                    }));
+                }
+        // Chart 5: Charge horaire enseignants
+        if (document.getElementById("enseignantChargeChart") && chargeEnseignantsData.noms.length > 0) {
+            const ctxEnseignant = document.getElementById("enseignantChargeChart").getContext("2d");
+            registerChart(new Chart(ctxEnseignant, {
+                type: "bar",
+                data: {
+                    labels: chargeEnseignantsData.noms,
+                    datasets: [{ 
+                        label: "Heures totales", 
+                        data: chargeEnseignantsData.heures, 
+                        backgroundColor: "#002B5C", 
+                        borderColor: "#001a3a", 
+                        borderWidth: 1 
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { 
+                        x: { 
+                            beginAtZero: true, 
+                            title: { display: true, text: "Heures" } 
+                        } 
+                    }
+                }
+            }));
+        }
+
+        // Chart 6: Matériel
+        if (document.getElementById("materielChart") && materielData.types.length > 0) {
+            const ctxMateriel = document.getElementById("materielChart").getContext("2d");
+            registerChart(new Chart(ctxMateriel, {
+                type: "polarArea",
+                data: {
+                    labels: materielData.types,
+                    datasets: [{
+                        data: materielData.quantites,
+                        backgroundColor: [
+                            "rgba(13, 110, 253, 0.7)",
+                            "rgba(40, 167, 69, 0.7)",
+                            "rgba(255, 193, 7, 0.7)",
+                            "rgba(108, 117, 125, 0.7)"
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    plugins: { 
+                        legend: { 
+                            position: window.innerWidth < 768 ? 'bottom' : 'right',
+                            labels: {
+                                font: {
+                                    size: window.innerWidth < 768 ? 10 : 12
+                                }
+                            }
+                        } 
+                    } 
+                }
+            }));
+        }
+
+        // Chart 7: Emplois de temps par mois
+        if (document.getElementById("emploisMoisChart")) {
+            const ctxEmplois = document.getElementById("emploisMoisChart").getContext("2d");
+            registerChart(new Chart(ctxEmplois, {
+                type: 'bar',
+                data: {
+                    labels: emploisMoisData.labels,
+                    datasets: [{
+                        label: "Nombre d'emplois créés",
+                        data: emploisMoisData.counts,
+                        backgroundColor: "#0d6efd",
+                        borderColor: "#08306b",
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { 
+                        y: { 
+                            beginAtZero: true,
+                            title: { display: true, text: "Nombre d'emplois" } 
+                        },
+                        x: { 
+                            title: { display: true, text: "Mois" }
+                        }
+                    },
+                    plugins: { 
+                        legend: { display: false }, 
+                        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}` } } 
+                    }
+                }
+            }));
+        }
+
+        // Chart 8: Croissance des inscriptions
+        if (document.getElementById("inscriptionsGrowthChart")) {
+            const ctxInscriptions = document.getElementById("inscriptionsGrowthChart").getContext("2d");
+            registerChart(new Chart(ctxInscriptions, {
+                type: 'line',
+                data: {
+                    labels: inscriptionsData.labels,
+                    datasets: [{
+                        label: "Inscriptions cumulées",
+                        data: inscriptionsData.counts,
+                        borderColor: "#198754",
+                        backgroundColor: "rgba(40,167,69,0.08)",
+                        tension: 0.35,
+                        fill: true,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } },
+                    plugins: { legend: { display: false } }
+                }
+            }));
+        }
+
+        // Nouveau Chart: Top salles
+        if (document.getElementById("topSallesChart") && sallesData.noms.length > 0) {
+            const ctxTopSalles = document.getElementById("topSallesChart").getContext("2d");
+            registerChart(new Chart(ctxTopSalles, {
+                type: "bar",
+                data: {
+                    labels: sallesData.noms,
+                    datasets: [{
+                        label: "Taux d'occupation (%)",
+                        data: sallesData.taux,
+                        backgroundColor: "rgba(13, 110, 253, 0.8)",
+                        borderColor: "#0d6efd",
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: { display: true, text: "Taux d'occupation (%)" }
+                        }
+                    }
+                }
+            }));
+        }
+
+        // Nouveau Chart: Top enseignants
+        if (document.getElementById("topEnseignantsChart") && enseignantsData.noms.length > 0) {
+            const ctxTopEnseignants = document.getElementById("topEnseignantsChart").getContext("2d");
+            registerChart(new Chart(ctxTopEnseignants, {
+                type: "bar",
+                data: {
+                    labels: enseignantsData.noms,
+                    datasets: [{
+                        label: "Volume horaire total",
+                        data: enseignantsData.total_heures,
+                        backgroundColor: "rgba(40, 167, 69, 0.8)",
+                        borderColor: "#28a745",
+                        borderWidth: 1
+                    }, {
+                        label: "Volume horaire planifié",
+                        data: enseignantsData.heures_planifiees,
+                        backgroundColor: "rgba(255, 193, 7, 0.8)",
+                        borderColor: "#ffc107",
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: { display: true, text: "Heures" }
+                        }
+                    }
+                }
+            }));
+        }
+
+        // Event Listeners
+        document.getElementById('timeFilter').addEventListener('change', function() {
+            const timeFilter = this.value;
+            console.log('Filtre temporel appliqué:', timeFilter);
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            alert('Fonctionnalité d\'export à implémenter');
+        });
+
+        // Redimensionnement responsive amélioré
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(function() {
+                charts.forEach(c => {
+                    if (c && typeof c.resize === 'function') {
+                        c.resize();
+                    }
+                });
+            }, 100);
+        });
+    });
+</script>
+{% endblock %}

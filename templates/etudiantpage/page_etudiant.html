@@ -1,0 +1,727 @@
+{% extends "etudiantpage/base_etudiant.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Variables CSS pour la cohérence des couleurs */
+:root {
+    --primary-gradient: linear-gradient(180deg, #0a1f35 0%, #154169 50%, #0f2d4a 100%);
+    --primary-color: #154169;
+    --primary-dark: #0a1f35;
+    --accent-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+    --light-bg: #f8f9fc;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Page container */
+.page-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 1rem 0;
+}
+
+/* Page heading amélioré */
+.page-heading {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.page-heading::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.page-heading h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 1;
+}
+
+.page-heading p {
+    margin: 0.5rem 0 0 0;
+    font-size: 1rem;
+    opacity: 0.95;
+    position: relative;
+    z-index: 1;
+}
+
+/* Messages d'alerte améliorés */
+.alert-enhanced {
+    border: none;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 0.5rem 0;
+    box-shadow: var(--shadow-light);
+    animation: slideInLeft 0.6s ease-out;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left: 4px solid var(--accent-color);
+}
+
+/* Container principal amélioré */
+.main-container {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: var(--shadow-medium);
+    margin-top: 1.5rem;
+    animation: fadeInUp 1s ease-out;
+    position: relative;
+}
+
+.main-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--primary-gradient);
+    border-radius: 15px 15px 0 0;
+}
+
+/* En-tête de section */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #f1f3f4;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+/* Styles pour la carte de localisation */
+.map-container {
+    position: relative;
+    height: 60vh;
+    width: 100%;
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 0;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-light);
+}
+
+.leaflet-container {
+    border-radius: 12px;
+    height: 100%;
+    width: 100%;
+}
+
+.leaflet-popup-content {
+    width: 250px !important;
+}
+
+.leaflet-popup-content h6 {
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+}
+
+.custom-marker {
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: var(--shadow-light);
+}
+
+/* Styles pour les alertes d'indisponibilité (nouveau design) */
+.alert-container {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 0;
+    box-shadow: var(--shadow-medium);
+    height: 60vh;
+    overflow-y: auto;
+    animation: fadeInUp 1s ease-out;
+    position: relative;
+}
+
+.alert-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--danger-color), #c82333);
+    border-radius: 15px 15px 0 0;
+}
+
+.alert-header {
+    background: linear-gradient(135deg, var(--danger-color) 0%, #c82333 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 15px 15px 0 0;
+    margin-bottom: 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: var(--shadow-light);
+}
+
+.alert-header h5 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Styles des alertes individuelles */
+.alert-message {
+    border: none;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 15px;
+    box-shadow: var(--shadow-light);
+    animation: slideInLeft 0.6s ease-out;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.alert-message:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+}
+
+.alert-message.danger {
+    background: linear-gradient(135deg, #f8d7da 0%, #f1b0b7 100%);
+    border-left: 4px solid var(--danger-color);
+}
+
+.alert-message.warning {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    border-left: 4px solid var(--warning-color);
+}
+
+.alert-message.info {
+    background: linear-gradient(135deg, #d1ecf1 0%, #b6e3ec 100%);
+    border-left: 4px solid var(--info-color);
+}
+
+.alert-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.alert-title i {
+    margin-right: 8px;
+}
+
+.alert-content {
+    color: #555;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.alert-content strong {
+    color: #333;
+}
+
+.alert-badge {
+    background: var(--danger-color);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 8px;
+    animation: pulse 2s infinite;
+}
+
+.alert-details {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0,0,0,0.1);
+    font-size: 0.9rem; /* Increased font size slightly for readability */
+    color: #555;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px; /* 8px row gap, 16px column gap */
+    align-items: center;
+}
+
+.alert-details > div { /* Style direct children of alert-details */
+    display: flex;
+    align-items: center;
+}
+
+.alert-details i {
+    margin-right: 6px; /* Adjusted margin */
+    width: 16px;
+    text-align: center;
+    color: var(--primary-color); /* Icon color */
+}
+
+.no-unavailability {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+
+.no-unavailability i {
+    font-size: 4em;
+    color: var(--accent-color);
+    margin-bottom: 20px;
+    display: block;
+    opacity: 0.8;
+}
+
+.no-unavailability h6 {
+    color: var(--accent-color);
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+}
+
+/* Badge pour le nombre d'indisponibilités */
+.badge-count {
+    background: var(--danger-color);
+    color: white;
+    border-radius: 50%;
+    padding: 5px 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-left: 10px;
+    box-shadow: var(--shadow-light);
+    animation: pulse 2s infinite;
+}
+
+/* Scrollbar personnalisée */
+.alert-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.alert-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.alert-container::-webkit-scrollbar-thumb {
+    background: var(--danger-color);
+    border-radius: 10px;
+}
+
+.alert-container::-webkit-scrollbar-thumb:hover {
+    background: #c82333;
+}
+
+/* Styles pour l'affichage de la filière et niveau */
+.filiere-info {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-radius: 8px;
+    padding: 10px 15px;
+    margin: 10px 0;
+    border-left: 4px solid #154169;
+}
+
+.filiere-text {
+    font-weight: 600;
+    color: #154169;
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .page-heading {
+        padding: 1rem;
+    }
+    
+    .page-heading h3 {
+        font-size: 1.3rem;
+    }
+    
+    .main-container {
+        padding: 1rem;
+    }
+    
+    .section-title {
+        font-size: 1.2rem;
+    }
+    
+    .map-container {
+        height: 40vh;
+    }
+    
+    .alert-container {
+        height: 40vh;
+    }
+    
+    .alert-message {
+        padding: 12px;
+        margin: 10px;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-container {
+        padding: 0.5rem 0;
+    }
+    
+    .page-heading {
+        padding: 0.75rem;
+    }
+    
+    .page-heading h3 {
+        font-size: 1.1rem;
+    }
+    
+    .main-container {
+        padding: 0.75rem;
+    }
+    
+    .map-container {
+        height: 35vh;
+    }
+    
+    .alert-container {
+        height: 35vh;
+    }
+    
+    .alert-title {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    
+    .alert-badge {
+        align-self: flex-start;
+        margin-left: 0;
+    }
+}
+</style>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block title %}SmartPlanU.FS - Tableau de Bord Étudiant{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container-fluid">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {% if message.tags == 'success' %}
+                        <i class="fas fa-check-circle me-2"></i>
+                    {% elif message.tags == 'warning' %}
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                    {% elif message.tags == 'error' %}
+                        <i class="fas fa-times-circle me-2"></i>
+                    {% else %}
+                        <i class="fas fa-info-circle me-2"></i>
+                    {% endif %}
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Page Heading - Titre de bienvenue -->
+        <div class="page-heading">
+            <h3>
+                <i class="fas fa-graduation-cap me-2"></i>
+                Bienvenue sur SmartPlanU.FS
+            </h3>
+            <p>
+                <i class="fas fa-user-circle me-2"></i>
+                {{ request.user.get_full_name|default:request.user.email }}
+                {% if etudiant_filiere %}
+                    <span class="mx-2">|</span>
+                    <i class="fas fa-book-open me-2"></i>{{ etudiant_filiere.nom }} - {{ etudiant_filiere.niveau }}
+                {% endif %}
+                <span class="float-end d-none d-md-inline">
+                    <i class="far fa-calendar-alt me-2"></i>
+                    {% now "d M Y" %}
+                </span>
+            </p>
+        </div>
+
+        <!-- Section Indisponibilités des Enseignants -->
+        <div class="main-container">
+            <div class="section-header">
+                <h4 class="section-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Indisponibilités des Enseignants
+                    {% if indisponibilites %}
+                        <span class="badge-count">{{ indisponibilites|length }}</span>
+                    {% endif %}
+                </h4>
+            </div>
+            
+            <!-- Information de la filière et niveau -->
+            {% if etudiant_filiere %}
+            <div class="filiere-info">
+                <p class="filiere-text">
+                    <i class="fas fa-filter me-2"></i>
+                    Filtrage pour : <strong>{{ etudiant_filiere.nom }} - {{ etudiant_filiere.niveau }}</strong>
+                </p>
+            </div>
+            {% endif %}
+            
+            <div class="row">
+                <div class="col-12">
+                    <div class="alert-container">
+                        <h5 class="alert-header">
+                            <i class="fas fa-bell me-2"></i>
+                            Cours Impactés
+                            {% if etudiant_filiere %}
+                                - {{ etudiant_filiere.nom }} ({{ etudiant_filiere.niveau }})
+                            {% endif %}
+                        </h5>
+                        <div class="p-3">
+                            {% if indisponibilites %}
+                                {% for indispo in indisponibilites %}
+                                <div class="alert-message danger">
+                                    <div class="alert-title">
+                                        <span>
+                                            <i class="fas fa-book me-1"></i>
+                                            {{ indispo.enseignement.ue.denomination }}
+                                            {% if indispo.enseignement.ue.filiere.niveau %}
+                                                <small class="text-muted">({{ indispo.enseignement.ue.filiere.niveau }})</small>
+                                            {% endif %}
+                                        </span>
+                                        {% if indispo.date_debut <= today %}
+                                        <span class="alert-badge">EN COURS</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="alert-details">
+                                        <div>
+                                            <strong><i class="fas fa-user-tie me-1"></i>Enseignant  :</strong> 
+                                            {{ indispo.enseignant.get_full_name|default:indispo.enseignant.email }}
+                                        </div>
+                                        <div>
+                                            <i class="fas fa-calendar-times"></i>
+                                            <strong>Période :</strong> Du {{ indispo.date_debut|date:"d/m/Y" }} au {{ indispo.date_fin|date:"d/m/Y" }}
+                                        </div>
+                                        {% if indispo.jour_semaine %}
+                                        <div>
+                                            <i class="fas fa-calendar-day"></i>
+                                            <strong>Jour :</strong> {{ indispo.jour_semaine }}
+                                        </div>
+                                        {% endif %}
+                                        {% if indispo.horaire %}
+                                        <div>
+                                            <i class="fas fa-clock"></i>
+                                            <strong>Horaire :</strong> {{ indispo.horaire }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="no-unavailability">
+                                    <i class="fas fa-check-circle"></i>
+                                    <h6>Aucune indisponibilité actuellement</h6>
+                                    <p class="small text-muted">
+                                        Tous les cours de <strong>{{ etudiant_filiere.nom }} - {{ etudiant_filiere.niveau }}</strong> sont maintenus selon l'emploi du temps habituel.
+                                    </p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Localisation des Campus -->
+        <div class="main-container">
+            <div class="section-header">
+                <h4 class="section-title">
+                    <i class="fas fa-map-marked-alt me-2"></i>
+                    Localisation des Campus
+                </h4>
+                <div class="dropdown no-arrow">
+                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLinkCampus" data-bs-toggle="dropdown">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in">
+                        <a class="dropdown-item" href="#" data-map-action="fullscreen" data-map-id="campusMap">
+                            <i class="fas fa-expand me-2"></i>Plein écran
+                        </a>
+                        <a class="dropdown-item" href="#" data-map-action="refresh" data-map-id="campusMap">
+                            <i class="fas fa-sync-alt me-2"></i>Actualiser
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="alert alert-info mb-3">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Information :</strong> Cette carte affiche les campus de l'Université de Douala.
+            </div>
+            
+            <div class="map-container">
+                <div id="campusMap" style="width:100%; height:100%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // Données des campus (chargées depuis le contexte Django)
+    const campusData = JSON.parse('{{ campus_data_json|escapejs|default:"{}" }}');
+
+    // === Coordonnées GPS fixes des 3 campus principaux ===
+    const fixedCampuses = {
+        "Campus Principal (ESSEC)": [4.055866, 9.733730],
+        "Enset de ndogbon": [4.05636, 9.74355],
+        "ENSPD (Polytechnique PK17, Logbessou)": [4.091900, 9.803470]
+    };
+
+    // Fonction pour initialiser la carte des campus
+    function initCampusMap() {
+        // Centrer la carte sur une position qui montre bien les 3 campus
+        const campusMap = L.map('campusMap').setView([4.065, 9.745], 13);
+        
+        // Ajout des tuiles OpenStreetMap
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(campusMap);
+
+        // Créer un groupe pour ajuster automatiquement la vue
+        const markers = [];
+
+        // Itérer sur les campus fixes pour s'assurer qu'ils sont tous affichés
+        for (const campusName in fixedCampuses) {
+            if (Object.hasOwnProperty.call(fixedCampuses, campusName)) {
+                const coords = fixedCampuses[campusName];
+                
+                const customIcon = L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div style="background: #0d6efd; width: 25px; height: 25px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);"></div>`,
+                    iconSize: [31, 31],
+                    iconAnchor: [15, 15]
+                });
+
+                const marker = L.marker(coords, { icon: customIcon }).addTo(campusMap);
+                markers.push(marker);
+                
+                marker.bindPopup(`
+                    <div style="min-width: 180px;">
+                        <h6><strong>${campusName}</strong></h6>
+                        <hr style="margin: 8px 0;">
+                        <p><strong>Coordonnées:</strong><br>${coords[0].toFixed(6)}, ${coords[1].toFixed(6)}</p>
+                    </div>
+                `);
+            }
+        }
+
+        // Ajuster la vue pour montrer tous les marqueurs s'il y en a plusieurs
+        if (markers.length > 1) {
+            const group = new L.featureGroup(markers);
+            campusMap.fitBounds(group.getBounds().pad(0.1));
+        }
+        
+        console.log(`✅ ${markers.length} campus affichés sur la carte`);
+    }
+
+    // Initialisation au chargement de la page
+    document.addEventListener('DOMContentLoaded', function() {
+        initCampusMap();
+
+        // Gestion des événements pour les actions de carte
+        document.querySelectorAll('[data-map-action]').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const action = this.getAttribute('data-map-action');
+                
+                if (action === 'fullscreen') {
+                    const mapElement = document.getElementById('campusMap');
+                    if (mapElement) {
+                        const container = mapElement.closest('.map-container');
+                        if (container && container.requestFullscreen) {
+                            container.requestFullscreen();
+                        }
+                    }
+                } else if (action === 'refresh') {
+                    location.reload();
+                }
+            });
+        });
+
+        console.log('✅ Page étudiant initialisée avec succès');
+    });
+</script>
+{% endblock %}

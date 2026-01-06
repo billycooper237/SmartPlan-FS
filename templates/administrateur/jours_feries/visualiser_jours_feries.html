@@ -1,0 +1,1068 @@
+{% extends 'administrateur/base_simple.html' %}
+
+{% load static %}
+
+{% block title %}Gestion des Jours Fériés - Smart Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Variables CSS pour la cohérence des couleurs */
+:root {
+    --primary-gradient: linear-gradient(180deg, #0a1f35 0%, #154169 50%, #0f2d4a 100%);
+    --primary-color: #154169;
+    --primary-dark: #0a1f35;
+    --accent-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --light-bg: #f8f9fc;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes float {
+    0%, 100% { 
+        transform: translateY(0px) rotate(0deg); 
+        opacity: 0.5; 
+    }
+    50% { 
+        transform: translateY(-20px) rotate(180deg); 
+        opacity: 1; 
+    }
+}
+
+/* Page container */
+.page-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 1rem 0;
+}
+
+/* Page heading amélioré */
+.page-heading {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.page-heading::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.page-heading h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 1;
+}
+
+/* Messages d'alerte améliorés */
+.alert-enhanced {
+    border: none;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 0.5rem 0;
+    box-shadow: var(--shadow-light);
+    animation: slideInLeft 0.6s ease-out;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left: 4px solid var(--accent-color);
+}
+
+/* Cards statistiques améliorées */
+.stats-card {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+    border: none;
+}
+
+.stats-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-heavy);
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--primary-gradient);
+}
+
+.stats-card.primary::before {
+    background: var(--primary-gradient);
+}
+
+.stats-card.success::before {
+    background: linear-gradient(90deg, #28a745, #20c997);
+}
+
+.stats-card.info::before {
+    background: linear-gradient(90deg, #17a2b8, #138496);
+}
+
+.stats-card.warning::before {
+    background: linear-gradient(90deg, #ffc107, #e0a800);
+}
+
+.stats-card .card-icon {
+    font-size: 2rem;
+    opacity: 0.8;
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover .card-icon {
+    transform: scale(1.1);
+    animation: pulse 1s infinite;
+}
+
+.stats-number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0.3rem 0;
+}
+
+.stats-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+/* Container principal amélioré */
+.main-container {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: var(--shadow-medium);
+    margin-top: 1.5rem;
+    animation: fadeInUp 1s ease-out;
+    position: relative;
+}
+
+.main-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--primary-gradient);
+    border-radius: 20px 20px 0 0;
+}
+
+/* En-tête de section */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #f1f3f4;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+/* Boutons améliorés */
+.btn-enhanced {
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+    border: none;
+    position: relative;
+    overflow: hidden;
+    font-size: 0.85rem;
+}
+
+.btn-enhanced::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-enhanced:hover::before {
+    left: 100%;
+}
+
+.btn-primary-enhanced {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 4px 15px rgba(21, 65, 105, 0.3);
+}
+
+.btn-primary-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(21, 65, 105, 0.4);
+}
+
+.btn-success-enhanced {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+.btn-warning-enhanced {
+    background: linear-gradient(135deg, #ffc107, #fd7e14);
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+}
+
+.btn-warning-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+}
+
+.btn-danger-enhanced {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+}
+
+.btn-danger-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+}
+
+/* Formulaire de recherche amélioré */
+.search-container {
+    background: #f8f9fc;
+    border-radius: 10px;
+    padding: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.search-input {
+    border: none;
+    background: white;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    flex: 1;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    min-width: 0;
+}
+
+.search-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(21, 65, 105, 0.2);
+    transform: scale(1.02);
+}
+
+/* Conteneur responsive pour le tableau */
+.table-responsive-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 1.5rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow-light);
+}
+
+/* Tableau amélioré */
+.table-enhanced {
+    border: none;
+    width: 100%;
+    min-width: 600px;
+    margin-bottom: 0;
+}
+
+/* En-tête du tableau avec dégradé */
+.table-enhanced thead th {
+    background: var(--primary-gradient) !important;
+    color: white !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem 0.75rem;
+    border: none;
+    position: relative;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.table-enhanced thead th::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.table-enhanced tbody tr {
+    transition: all 0.3s ease;
+    border: none;
+    background: white;
+}
+
+.table-enhanced tbody tr:hover {
+    background: linear-gradient(135deg, #f8f9fc 0%, #e9ecef 100%);
+    transform: scale(1.01);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.table-enhanced tbody td {
+    padding: 1rem 0.75rem;
+    border: none;
+    border-bottom: 1px solid #f1f3f4;
+    vertical-align: middle;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.table-enhanced tbody th {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    color: var(--primary-color);
+    font-weight: 700;
+    padding: 1rem 0.75rem;
+    border: none;
+    border-bottom: 1px solid #f1f3f4;
+    font-size: 0.9rem;
+}
+
+/* Boutons d'action dans le tableau */
+.action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0.2rem;
+    transition: all 0.3s ease;
+    border: none;
+    font-size: 0.8rem;
+}
+
+.action-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Modales améliorées */
+.modal-content-enhanced {
+    border-radius: 15px;
+    border: none;
+    box-shadow: var(--shadow-heavy);
+    overflow: hidden;
+}
+
+.modal-header-enhanced {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border: none;
+}
+
+.modal-header-enhanced .modal-title {
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.modal-body-enhanced {
+    padding: 1.5rem;
+}
+
+.modal-footer-enhanced {
+    padding: 1rem 1.5rem;
+    border: none;
+    background: #f8f9fc;
+}
+
+/* Formulaires améliorés */
+.form-group-enhanced {
+    margin-bottom: 1rem;
+}
+
+.form-label-enhanced {
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.4rem;
+    display: block;
+    font-size: 0.9rem;
+}
+
+.form-control-enhanced {
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    transition: all 0.3s ease;
+    background: white;
+    font-size: 0.9rem;
+    width: 100%;
+}
+
+.form-control-enhanced:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(21, 65, 105, 0.1);
+    outline: none;
+}
+
+/* Badges pour types de jours fériés */
+.badge-recurrent {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.badge-ponctuel {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    color: white;
+}
+
+/* Carte prochains jours fériés */
+.ferie-card {
+    border-left: 4px solid;
+    transition: all 0.3s ease;
+}
+
+.ferie-card:hover {
+    transform: translateX(5px);
+}
+
+.ferie-card.recurrent {
+    border-left-color: #28a745;
+}
+
+.ferie-card.ponctuel {
+    border-left-color: #17a2b8;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .page-heading h3 {
+        font-size: 1.5rem;
+    }
+    
+    .main-container {
+        padding: 1rem;
+        margin: 0.5rem;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+    }
+    
+    .section-title {
+        margin-bottom: 0.75rem;
+    }
+    
+    .search-container {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .table-enhanced {
+        font-size: 0.8rem;
+        min-width: 400px;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.5rem 0.4rem;
+        font-size: 0.75rem;
+    }
+    
+    .stats-card {
+        margin-bottom: 0.75rem;
+        padding: 1rem;
+    }
+    
+    .stats-number {
+        font-size: 1.5rem;
+    }
+    
+    .stats-label {
+        font-size: 0.75rem;
+    }
+    
+    .action-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 0.7rem;
+        margin: 0 0.1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .page-container {
+        padding: 0.5rem 0;
+    }
+    
+    .page-heading {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .page-heading h3 {
+        font-size: 1.3rem;
+    }
+    
+    .main-container {
+        padding: 0.75rem;
+        margin: 0.25rem;
+    }
+    
+    .table-enhanced {
+        min-width: 350px;
+    }
+    
+    .table-enhanced thead th,
+    .table-enhanced tbody td,
+    .table-enhanced tbody th {
+        padding: 0.4rem 0.3rem;
+        font-size: 0.7rem;
+    }
+    
+    .btn-enhanced {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+    }
+    
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+    
+    .modal-body-enhanced {
+        padding: 1rem;
+    }
+}
+
+/* Animations d'entrée pour les éléments */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+}
+
+.animate-on-scroll.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Indicateur de scroll horizontal pour mobile */
+.table-responsive-wrapper::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(45deg, transparent 50%, rgba(21, 65, 105, 0.3) 50%);
+    border-radius: 0 0 12px 0;
+    pointer-events: none;
+}
+
+@media (min-width: 769px) {
+    .table-responsive-wrapper::after {
+        display: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Page Heading -->
+    <div class="container">
+        <div class="page-heading">
+            <h3><i class="fas fa-calendar-day me-2"></i>Gestion des Jours Fériés</h3>
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert-enhanced">
+                    <i class="fas fa-check-circle me-2"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Content Row -->
+        <div class="row">
+            <!-- Total Jours Fériés Card -->
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card primary">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-primary">
+                                Total Jours Fériés
+                            </div>
+                            <div class="stats-number">{{ total_jours_feries }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-alt card-icon text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jours Récurrents Card -->
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card success">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-success">
+                                Jours Récurrents
+                            </div>
+                            <div class="stats-number">{{ total_recurrents }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-redo card-icon text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jours Ponctuels Card -->
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card info">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-info">
+                                Jours Ponctuels
+                            </div>
+                            <div class="stats-number">{{ total_ponctuels }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-day card-icon text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prochains Jours Fériés Card -->
+            <div class="mb-4 col-xl-3 col-md-6">
+                <div class="stats-card warning">
+                    <div class="row no-gutters align-items-center">
+                        <div class="mr-2 col">
+                            <div class="stats-label text-warning">
+                                Prochains (30j)
+                            </div>
+                            <div class="stats-number">{{ prochains_feries|length }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock card-icon text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prochains jours fériés -->
+        {% if prochains_feries %}
+        <div class="main-container">
+            <div class="section-header">
+                <h4 class="section-title"><i class="fas fa-calendar-check me-2"></i>Prochains Jours Fériés (30 jours)</h4>
+            </div>
+            <div class="row">
+                {% for ferie in prochains_feries %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card ferie-card {% if ferie.recurrant %}recurrent{% else %}ponctuel{% endif %} h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="font-weight-bold text-primary mb-1">{{ ferie.description }}</h6>
+                                    <p class="mb-2 text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ ferie.date|date:"l d F Y" }}
+                                    </p>
+                                    {% if ferie.recurrant %}
+                                    <span class="badge badge-recurrent">Récurrent</span>
+                                    {% else %}
+                                    <span class="badge badge-ponctuel">Ponctuel</span>
+                                    {% endif %}
+                                </div>
+                                <div class="text-end">
+                                    <i class="fas {% if ferie.recurrant %}fa-redo text-success{% else %}fa-calendar-day text-info{% endif %} fa-2x opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    
+        <!-- Liste des jours fériés -->
+        <div class="main-container">
+            <div class="section-header">
+                <h4 class="section-title"><i class="fas fa-list me-2"></i>Liste des Jours Fériés</h4>
+                <div class="gap-2 d-flex button-group-responsive">
+                    <button type="button" class="btn btn-warning-enhanced btn-enhanced" data-bs-toggle="modal" data-bs-target="#exportJourFerieModal">
+                        <i class="fas fa-file-export me-2"></i><span class="button-text">Exporter</span>
+                    </button>
+                    <button type="button" class="btn btn-success-enhanced btn-enhanced" data-bs-toggle="modal" data-bs-target="#importJourFerieModal">
+                        <i class="fas fa-file-import me-2"></i><span class="button-text">Importer</span>
+                    </button>
+                    <button class="btn btn-primary-enhanced btn-enhanced" data-bs-toggle="modal" data-bs-target="#addJourFerieModal">
+                        <i class="fas fa-plus me-2"></i><span class="button-text">Ajouter</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Recherche -->
+            <div class="search-container">
+                <form method="post" class="d-flex w-100">
+                    {% csrf_token %}
+                    <input type="search" name="query" class="search-input" placeholder="Rechercher par description ou date..." value="{{ search_query }}">
+                    <button class="btn btn-success-enhanced btn-enhanced" name="search">
+                        <i class="fas fa-search me-2"></i>Rechercher
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Tableau -->
+            <div class="table-responsive-wrapper">
+                <table class="table table-enhanced">
+                    <thead>
+                        <tr>
+                            <th scope="col"><i class="fas fa-hashtag me-2"></i>ID</th>
+                            <th scope="col"><i class="fas fa-calendar me-2"></i>Date</th>
+                            <th scope="col"><i class="fas fa-file-alt me-2"></i>Description</th>
+                            <th scope="col"><i class="fas fa-tag me-2"></i>Type</th>
+                            <th scope="col"><i class="fas fa-calendar-plus me-2"></i>Créé le</th>
+                            <th scope="col"><i class="fas fa-cogs me-2"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for jf in jours_feries %}
+                            <tr class="animate-on-scroll">
+                                <th>{{ jf.id }}</th>
+                                <td class="fw-bold">{{ jf.date|date:"d/m/Y" }}</td>
+                                <td>{{ jf.description }}</td>
+                                <td>
+                                    {% if jf.recurrant %}
+                                        <span class="badge badge-recurrent">Récurrent</span>
+                                    {% else %}
+                                        <span class="badge badge-ponctuel">Ponctuel</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ jf.created_at|date:"d/m/Y" }}</td>
+                                <td>
+                                    <button class="action-btn btn-warning-enhanced" data-bs-toggle="modal" data-bs-target="#editJourFerieModal_{{ jf.id }}" title="Modifier">
+                                        <i class="fa-regular fa-pen-to-square"></i>
+                                    </button>
+                                    <button class="action-btn btn-danger-enhanced" data-bs-toggle="modal" data-bs-target="#deleteJourFerieModal_{{ jf.id }}" title="Supprimer">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            
+                            <!-- Modal Modification -->
+                            <div class="modal fade" id="editJourFerieModal_{{ jf.id }}" tabindex="-1" aria-labelledby="editJourFerieModal_{{ jf.id }}Label" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <div class="modal-content modal-content-enhanced">
+                                            <div class="modal-header modal-header-enhanced">
+                                                <h1 class="modal-title fs-5" id="editJourFerieModal_{{ jf.id }}Label">
+                                                    <i class="fas fa-edit me-2"></i>Modifier le Jour Férié
+                                                </h1>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body modal-body-enhanced">
+                                                <input type="hidden" name="id" value="{{ jf.id }}">
+                                                <div class="form-group-enhanced">
+                                                    <label for="date" class="form-label-enhanced">Date du jour férié</label>
+                                                    <input required type="date" name="date" value="{{ jf.date|date:'Y-m-d' }}" class="form-control form-control-enhanced">
+                                                </div>
+                                                <div class="form-group-enhanced">
+                                                    <label for="description" class="form-label-enhanced">Description</label>
+                                                    <input required type="text" name="description" value="{{ jf.description }}" class="form-control form-control-enhanced" placeholder="Description du jour férié">
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="recurrant" id="recurrant_{{ jf.id }}" {% if jf.recurrant %}checked{% endif %}>
+                                                    <label class="form-check-label fw-bold" for="recurrant_{{ jf.id }}">
+                                                        Jour férié récurrent (se répète chaque année)
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer modal-footer-enhanced">
+                                                <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Annuler</button>
+                                                <button type="submit" class="btn btn-primary-enhanced btn-enhanced" name="update">
+                                                    <i class="fas fa-save me-2"></i>Mettre à jour
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Modal Suppression -->
+                            <div class="modal fade" id="deleteJourFerieModal_{{ jf.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="deleteJourFerieModal_{{ jf.id }}Label" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="id" value="{{ jf.id }}">
+                                        <div class="modal-content modal-content-enhanced">
+                                            <div class="modal-header modal-header-enhanced bg-danger">
+                                                <h1 class="modal-title fs-5" id="deleteJourFerieModal_{{ jf.id }}Label">
+                                                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmer la suppression
+                                                </h1>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="text-center modal-body modal-body-enhanced">
+                                                <i class="mb-3 fas fa-trash-alt fa-3x text-danger"></i>
+                                                <p class="fs-5">Êtes-vous sûr de vouloir supprimer ce jour férié ?</p>
+                                                <p class="text-muted">Cette action est irréversible.</p>
+                                                <div class="alert alert-warning">
+                                                    <strong>{{ jf.description }}</strong><br>
+                                                    <small>{{ jf.date|date:"d/m/Y" }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer modal-footer-enhanced">
+                                                <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Annuler</button>
+                                                <button type="submit" class="btn btn-danger-enhanced btn-enhanced" name="delete">
+                                                    <i class="fas fa-trash me-2"></i>Supprimer
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted">Aucun jour férié trouvé</h4>
+                                <p class="text-muted">
+                                    {% if search_query %}
+                                        Aucun résultat pour "{{ search_query }}"
+                                    {% else %}
+                                        Commencez par ajouter vos premiers jours fériés.
+                                    {% endif %}
+                                </p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajout -->
+<div class="modal fade" id="addJourFerieModal" tabindex="-1" aria-labelledby="addJourFerieModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post">
+            {% csrf_token %}
+            <div class="modal-content modal-content-enhanced">
+                <div class="modal-header modal-header-enhanced">
+                    <h1 class="modal-title fs-5" id="addJourFerieModalLabel">
+                        <i class="fas fa-plus me-2"></i>Ajouter un Jour Férié
+                    </h1>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body modal-body-enhanced">
+                    <div class="form-group-enhanced">
+                        <label for="date" class="form-label-enhanced">Date du jour férié</label>
+                        <input required type="date" name="date" class="form-control form-control-enhanced">
+                    </div>
+                    <div class="form-group-enhanced">
+                        <label for="description" class="form-label-enhanced">Description</label>
+                        <input required type="text" name="description" class="form-control form-control-enhanced" placeholder="Description du jour férié">
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="recurrant" id="recurrantAdd">
+                        <label class="form-check-label fw-bold" for="recurrantAdd">
+                            Jour férié récurrent (se répète chaque année)
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-enhanced">
+                    <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary-enhanced btn-enhanced" name="create">
+                        <i class="fas fa-plus me-2"></i>Ajouter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Importation (optionnel) -->
+<div class="modal fade" id="importJourFerieModal" tabindex="-1" aria-labelledby="importJourFerieModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content modal-content-enhanced">
+            <div class="modal-header modal-header-enhanced">
+                <h5 class="modal-title" id="importJourFerieModalLabel">
+                    <i class="fas fa-file-import me-2"></i>Importer des Jours Fériés
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body modal-body-enhanced">
+                <div class="alert alert-info">
+                    <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Fonctionnalité à venir</h6>
+                    <p class="mb-0">L'importation des jours fériés sera bientôt disponible.</p>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer-enhanced">
+                <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Exportation (optionnel) -->
+<div class="modal fade" id="exportJourFerieModal" tabindex="-1" aria-labelledby="exportJourFerieModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content modal-content-enhanced">
+            <div class="modal-header modal-header-enhanced">
+                <h5 class="modal-title" id="exportJourFerieModalLabel">
+                    <i class="fas fa-file-export me-2"></i>Exporter les Jours Fériés
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body modal-body-enhanced">
+                <div class="alert alert-info">
+                    <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Fonctionnalité à venir</h6>
+                    <p class="mb-0">L'exportation des jours fériés sera bientôt disponible.</p>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer-enhanced">
+                <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animation au scroll
+document.addEventListener('DOMContentLoaded', function() {
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.animate-on-scroll').forEach(el => {
+        observer.observe(el);
+    });
+});
+
+// Effet de particules sur l'en-tête
+document.addEventListener('DOMContentLoaded', function() {
+    const header = document.querySelector('.page-heading');
+    if (header) {
+        for (let i = 0; i < 20; i++) {
+            const particle = document.createElement('div');
+            particle.style.cssText = `
+                position: absolute;
+                width: 2px;
+                height: 2px;
+                background: rgba(255, 255, 255, 0.5);
+                border-radius: 50%;
+                animation: float ${3 + Math.random() * 4}s infinite ease-in-out;
+                left: ${Math.random() * 100}%;
+                top: ${Math.random() * 100}%;
+                animation-delay: ${Math.random() * 2}s;
+            `;
+            header.appendChild(particle);
+        }
+    }
+});
+</script>
+{% endblock %}

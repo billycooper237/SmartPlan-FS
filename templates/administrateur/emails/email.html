@@ -1,0 +1,1175 @@
+{% extends 'administrateur/base_simple.html' %}
+{% load static %}
+
+{% block title %}Envoyer e-mails enseignants - SmartPlanU.FS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .emails-container {
+        max-height: 300px;
+        overflow: auto;
+        border: 1px solid #e3e6f0;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+    }
+    .email-item {
+        padding: 12px 15px;
+        border-bottom: 1px solid #eaecf4;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .email-item:hover {
+        background-color: #f8f9fc;
+    }
+    .email-item:last-child {
+        border-bottom: none;
+    }
+    .email-item.selected {
+        background-color: #e8f4fd;
+        border-left: 4px solid #002B5C;
+    }
+    .email-checkbox {
+        margin-right: 10px;
+    }
+    .email-address {
+        font-weight: 500;
+        color: #2e59d9;
+    }
+    .email-count {
+        background: #002B5C;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 15px;
+        font-size: 0.8em;
+        margin-left: 10px;
+    }
+    .logs-section {
+        max-height: 400px;
+        overflow: auto;
+    }
+    .log-item {
+        border-left: 4px solid;
+        margin-bottom: 10px;
+        position: relative;
+    }
+    .log-success {
+        border-left-color: #1cc88a;
+    }
+    .log-warning {
+        border-left-color: #f6c23e;
+    }
+    .log-error {
+        border-left-color: #e74a3b;
+    }
+    .mode-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    .mode-card.selected {
+        border-color: #002B5C;
+        background-color: #f0f7ff;
+    }
+    .form-control:focus {
+        border-color: #002B5C;
+        box-shadow: 0 0 0 0.2rem rgba(0, 43, 92, 0.25);
+    }
+    .btn-primary {
+        background-color: #002B5C;
+        border-color: #002B5C;
+    }
+    .btn-primary:hover {
+        background-color: #001f42;
+        border-color: #001f42;
+    }
+    .log-actions {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    .log-item:hover .log-actions {
+        opacity: 1;
+    }
+    .log-checkbox {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+    }
+    .bulk-actions {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+    }
+    .select-all-logs {
+        margin-right: 10px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 767px) {
+        .col-md-6 {
+            margin-bottom: 1rem;
+        }
+        .row > .col-md-6:last-child {
+            margin-bottom: 0;
+        }
+        .logs-section {
+            margin-bottom: 2rem;
+        }
+        .row > .col-md-6:last-child .logs-section {
+            margin-bottom: 0;
+        }
+        .card-header h5, .card-header h6 {
+            font-size: 1rem;
+        }
+    }
+
+    @media (max-width: 575px) {
+        .d-sm-flex.align-items-center.justify-content-between {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        .d-sm-flex.align-items-center.justify-content-between h1 {
+            margin-bottom: 1rem !important;
+        }
+        .d-flex.justify-content-between.align-items-center {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        .d-flex.justify-content-between.align-items-center > div {
+            margin-top: 0.5rem;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+        }
+        .card-body {
+            padding: 1rem;
+        }
+        .log-item {
+            padding: 1rem !important;
+        }
+        .log-item h6 {
+            font-size: 0.9rem;
+        }
+        .log-item p, .log-item small {
+            font-size: 0.8rem;
+        }
+        .bulk-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .bulk-actions button {
+            width: 100%;
+        }
+    }
+
+    /* Très petits écrans - moins de 360px */
+    @media (max-width: 359px) {
+        .container-fluid {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+        
+        .col-lg-10 {
+            padding-left: 5px;
+            padding-right: 5px;
+        }
+        
+        .card {
+            margin-left: -5px;
+            margin-right: -5px;
+            border-radius: 8px;
+        }
+        
+        .card-body {
+            padding: 0.75rem !important;
+        }
+        
+        .card-header {
+            padding: 0.75rem 1rem !important;
+        }
+        
+        .card-header h5, .card-header h6 {
+            font-size: 0.85rem !important;
+            line-height: 1.3;
+        }
+        
+        h1.h3 {
+            font-size: 1.1rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+        
+        /* Mode cards en colonne */
+        .mode-card .card-body {
+            padding: 0.75rem !important;
+        }
+        
+        .mode-card .card-body i.fa-2x {
+            font-size: 1.5rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+        
+        .mode-card .card-title {
+            font-size: 0.8rem !important;
+            margin-bottom: 0.25rem !important;
+        }
+        
+        .mode-card .card-text {
+            font-size: 0.7rem !important;
+            line-height: 1.2;
+            margin-bottom: 0.5rem !important;
+        }
+        
+        /* Boutons */
+        .btn {
+            font-size: 0.75rem;
+            padding: 0.4rem 0.6rem;
+        }
+        
+        .btn-sm {
+            font-size: 0.7rem;
+            padding: 0.3rem 0.5rem;
+        }
+        
+        /* Formulaire */
+        .form-control, .form-control-lg {
+            font-size: 0.8rem !important;
+            padding: 0.5rem 0.75rem;
+        }
+        
+        .form-label {
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Emails container */
+        .emails-container {
+            max-height: 200px;
+        }
+        
+        .email-item {
+            padding: 8px 10px;
+        }
+        
+        .email-address {
+            font-size: 0.75rem;
+        }
+        
+        .form-check-label {
+            font-size: 0.75rem;
+        }
+        
+        /* Logs section */
+        .logs-section {
+            max-height: 250px;
+        }
+        
+        .log-item {
+            padding: 0.75rem !important;
+            margin-bottom: 0.5rem;
+        }
+        
+        .log-item h6 {
+            font-size: 0.75rem !important;
+            margin-bottom: 0.25rem;
+        }
+        
+        .log-item p {
+            font-size: 0.7rem !important;
+            margin-bottom: 0.25rem;
+            line-height: 1.2;
+        }
+        
+        .log-item small {
+            font-size: 0.65rem !important;
+        }
+        
+        .badge {
+            font-size: 0.6rem;
+            padding: 0.2rem 0.4rem;
+        }
+        
+        /* Boutons d'action */
+        .d-flex.gap-2 {
+            gap: 0.5rem !important;
+        }
+        
+        .d-flex.gap-2 .btn {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.7rem;
+            padding: 0.5rem 0.5rem;
+        }
+        
+        /* Header avec boutons */
+        .d-flex.justify-content-between.align-items-center > div {
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .d-flex.justify-content-between.align-items-center > div .btn {
+            width: 100%;
+            margin: 0 !important;
+        }
+        
+        /* Modal */
+        .modal-content {
+            margin: 10px;
+        }
+        
+        .modal-body {
+            padding: 1rem;
+            font-size: 0.8rem;
+        }
+        
+        .modal-footer {
+            padding: 0.75rem;
+        }
+        
+        .modal-footer .btn {
+            font-size: 0.75rem;
+            padding: 0.4rem 0.8rem;
+        }
+        
+        /* Alertes */
+        .alert {
+            padding: 0.75rem;
+            font-size: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        /* Textes divers */
+        .text-muted.small {
+            font-size: 0.7rem !important;
+        }
+        
+        .fw-bold {
+            font-weight: 600 !important;
+        }
+        
+        /* Icônes */
+        .fas, .fa-solid {
+            font-size: 0.8rem;
+        }
+        
+        .fa-2x {
+            font-size: 1.25rem !important;
+        }
+        
+        /* Checkboxes et radios */
+        .form-check-input {
+            width: 0.9rem;
+            height: 0.9rem;
+        }
+        
+        .form-check-label {
+            padding-left: 0.4rem;
+        }
+        
+        /* Bulk actions */
+        .bulk-actions {
+            padding: 0.5rem;
+        }
+        
+        .bulk-actions button {
+            font-size: 0.65rem;
+            padding: 0.3rem 0.4rem;
+        }
+        
+        /* Log actions */
+        .log-actions .btn {
+            padding: 0.2rem 0.3rem;
+            font-size: 0.6rem;
+        }
+        
+        /* Email count badge */
+        .email-count {
+            font-size: 0.6rem;
+            padding: 0.15rem 0.3rem;
+            margin-left: 0.3rem;
+        }
+    }
+
+    /* Ajustements supplémentaires pour les très petites hauteurs d'écran */
+    @media (max-height: 500px) and (max-width: 359px) {
+        .emails-container {
+            max-height: 150px;
+        }
+        
+        .logs-section {
+            max-height: 180px;
+        }
+        
+        .card-body {
+            padding: 0.5rem !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- En-tête -->
+            <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                <h1 class="h3 mb-0 text-gray-800">
+                    <i class="fas fa-envelope me-2"></i>Envoi de notifications
+                </h1>
+            </div>
+
+            <!-- Alertes messages -->
+            {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                    <span class="message-text">{{ message }}</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Formulaire principal -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="m-0 font-weight-bold">
+                        <i class="fas fa-paper-plane me-2"></i>Composer votre message
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate id="emailForm">
+                        {% csrf_token %}
+                        
+                        <!-- Affichage des erreurs générales -->
+                        {% if form.errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <strong>Erreur :</strong> Veuillez corriger les erreurs ci-dessous.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endif %}
+
+                        <!-- Sélection du mode -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark mb-3">Type de notification</label>
+                            <div class="row g-2">
+                                <div class="col-12 col-sm-6">
+                                    <div class="card mode-card {% if form.mode.value == 'reservation' or not form.mode.value %}selected{% endif %}" data-mode="reservation">
+                                        <div class="card-body text-center p-2">
+                                            <i class="fas fa-calendar-check fa-2x text-primary mb-2"></i>
+                                            <h6 class="card-title mb-1">Réservations</h6>
+                                            <p class="card-text small text-muted mb-1">
+                                                Envoi aux enseignants ayant des réservations
+                                            </p>
+                                            <span class="badge bg-primary email-count">{{ reservation_emails|length }} enseignants</span>
+                                        </div>
+                                        <div class="card-footer text-center p-1">
+                                            <input type="radio" name="mode" value="reservation" 
+                                                   class="form-check-input" 
+                                                   {% if form.mode.value == 'reservation' or not form.mode.value %}checked{% endif %}>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="card mode-card {% if form.mode.value == 'emplois' %}selected{% endif %}" data-mode="emplois">
+                                        <div class="card-body text-center p-2">
+                                            <i class="fas fa-clock fa-2x text-success mb-2"></i>
+                                            <h6 class="card-title mb-1">Emplois du temps</h6>
+                                            <p class="card-text small text-muted mb-1">
+                                                Envoi aux enseignants responsables
+                                            </p>
+                                            <span class="badge bg-success email-count">{{ emplois_emails|length }} enseignants</span>
+                                        </div>
+                                        <div class="card-footer text-center p-1">
+                                            <input type="radio" name="mode" value="emplois" 
+                                                   class="form-check-input" 
+                                                   {% if form.mode.value == 'emplois' %}checked{% endif %}>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% if form.mode.errors %}
+                                <div class="text-danger small mt-2">{{ form.mode.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Sélection des destinataires -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <label class="form-label fw-bold text-dark mb-0">Destinataires</label>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <button type="button" id="selectAll" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-check-double me-1"></i>Tout
+                                    </button>
+                                    <button type="button" id="deselectAll" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-times me-1"></i>Aucun
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="emails-container" id="emailsContainer">
+                                {% for checkbox in form.recipients %}
+                                    <div class="email-item" data-email="{{ checkbox.choice_label }}">
+                                        <div class="form-check mb-0">
+                                            {{ checkbox.tag }}
+                                            <label class="form-check-label w-100" for="{{ checkbox.id_for_label }}">
+                                                <span class="email-address">{{ checkbox.choice_label }}</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                    <div class="text-center text-muted py-3">
+                                        <i class="fas fa-envelope fa-2x mb-2"></i>
+                                        <p class="small mb-0">Aucun email disponible</p>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <div class="mt-2 text-muted small" id="selectedCount">
+                                Aucun email sélectionné
+                            </div>
+                            {% if form.recipients.errors %}
+                                <div class="text-danger small mt-2">{{ form.recipients.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Type de message pour les réservations -->
+                        <div class="mb-4" id="reservationResultBlock">
+                            <label class="form-label fw-bold text-dark">Type de message</label>
+                            <div class="row g-2">
+                                {% for radio in form.reservation_result %}
+                                <div class="col-12 col-sm-6">
+                                    <div class="card h-100">
+                                        <div class="card-body p-2">
+                                            <div class="form-check mb-0">
+                                                {{ radio.tag }}
+                                                <label class="form-check-label fw-bold small" for="{{ radio.id_for_label }}">
+                                                    {{ radio.choice_label }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.reservation_result.errors %}
+                                <div class="text-danger small mt-2">{{ form.reservation_result.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Sujet et message -->
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <label class="form-label fw-bold text-dark">Sujet du message</label>
+                                {{ form.subject }}
+                                {% if form.subject.errors %}
+                                    <div class="text-danger small mt-2">{{ form.subject.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold text-dark">Contenu du message</label>
+                                {{ form.body }}
+                                {% if form.body.errors %}
+                                    <div class="text-danger small mt-2">{{ form.body.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-primary flex-fill">
+                                <i class="fas fa-paper-plane me-2"></i>Envoyer
+                            </button>
+                            <a href="{% url 'theme:page_admin' %}" class="btn btn-outline-secondary flex-fill">
+                                <i class="fas fa-arrow-left me-2"></i>Retour
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Historique des e-mails -->
+            <div class="row">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <div class="card shadow">
+                        <div class="card-header bg-warning text-dark py-3 d-flex justify-content-between align-items-center" data-bulk-delete-url="{% url 'accounts:delete_email_logs_bulk' %}">
+                            <h6 class="m-0 font-weight-bold">
+                                <i class="fas fa-history me-2"></i>Réservations
+                                <span class="badge bg-dark ms-1" id="reservationLogsCount">{{ reservation_logs|length }}</span>
+                            </h6>
+                            <div class="bulk-actions" id="reservationBulkActions" style="display: none;">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteSelectedLogs('reservation')">
+                                    <i class="fas fa-trash me-1"></i>Supprimer
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary ms-1" onclick="clearSelection('reservation')">
+                                    <i class="fas fa-times me-1"></i>Annuler
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body logs-section p-2">
+                            {% if reservation_logs %}
+                            <div class="mb-2">
+                                <div class="form-check select-all-logs mb-1">
+                                    <input type="checkbox" class="form-check-input" id="selectAllReservation" onchange="toggleAllLogs('reservation', this.checked)">
+                                    <label class="form-check-label small" for="selectAllReservation">
+                                        Sélectionner tout
+                                    </label>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <div id="reservationLogsContainer">
+                                {% for log in reservation_logs %}
+                                <div class="log-item p-2 {% if 'sent' in log.status %}log-success{% elif 'failed' in log.status %}log-error{% else %}log-warning{% endif %} bg-light rounded mb-2" data-log-id="{{ log.id }}" data-delete-url="{% url 'accounts:delete_email_log' log.id %}">
+                                    <input type="checkbox" class="form-check-input log-checkbox log-selector" data-type="reservation" onchange="updateBulkActions('reservation')" style="display: none;">
+                                    
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1 me-2">
+                                            <h6 class="mb-1 text-dark">{{ log.subject|truncatechars:30 }}</h6>
+                                            <p class="mb-1 small text-muted">
+                                                <i class="fas fa-users me-1"></i>{{ log.recipients|truncatechars:25 }}
+                                            </p>
+                                            <p class="mb-1 small">{{ log.body|truncatewords:8 }}</p>
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>{{ log.created_at|date:"d/m/Y H:i" }}
+                                            </small>
+                                        </div>
+                                        <div class="d-flex align-items-start gap-1">
+                                            <span class="badge {% if 'sent' in log.status %}bg-success{% elif 'failed' in log.status %}bg-danger{% else %}bg-warning{% endif %} small">
+                                                {{ log.status }}
+                                            </span>
+                                            <div class="log-actions">
+                                                <button type="button" class="btn btn-sm btn-outline-danger p-1" onclick="deleteLog(this, 'reservation')" title="Supprimer">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="text-center text-muted py-3">
+                                    <i class="fas fa-inbox fa-2x mb-2"></i>
+                                    <p class="small mb-0">Aucun e-mail envoyé</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card shadow">
+                        <div class="card-header bg-info text-white py-3 d-flex justify-content-between align-items-center" data-bulk-delete-url="{% url 'accounts:delete_email_logs_bulk' %}">
+                            <h6 class="m-0 font-weight-bold">
+                                <i class="fas fa-history me-2"></i>Emplois du temps
+                                <span class="badge bg-light text-dark ms-1" id="emploisLogsCount">{{ emplois_logs|length }}</span>
+                            </h6>
+                            <div class="bulk-actions" id="emploisBulkActions" style="display: none;">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteSelectedLogs('emplois')">
+                                    <i class="fas fa-trash me-1"></i>Supprimer
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary ms-1" onclick="clearSelection('emplois')">
+                                    <i class="fas fa-times me-1"></i>Annuler
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body logs-section p-2">
+                            {% if emplois_logs %}
+                            <div class="mb-2">
+                                <div class="form-check select-all-logs mb-1">
+                                    <input type="checkbox" class="form-check-input" id="selectAllEmplois" onchange="toggleAllLogs('emplois', this.checked)">
+                                    <label class="form-check-label small" for="selectAllEmplois">
+                                        Sélectionner tout
+                                    </label>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <div id="emploisLogsContainer">
+                                {% for log in emplois_logs %}
+                                <div class="log-item p-2 {% if 'sent' in log.status %}log-success{% elif 'failed' in log.status %}log-error{% else %}log-warning{% endif %} bg-light rounded mb-2" data-log-id="{{ log.id }}" data-delete-url="{% url 'accounts:delete_email_log' log.id %}">
+                                    <input type="checkbox" class="form-check-input log-checkbox log-selector" data-type="emplois" onchange="updateBulkActions('emplois')" style="display: none;">
+                                    
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1 me-2">
+                                            <h6 class="mb-1 text-dark">{{ log.subject|truncatechars:30 }}</h6>
+                                            <p class="mb-1 small text-muted">
+                                                <i class="fas fa-users me-1"></i>{{ log.recipients|truncatechars:25 }}
+                                            </p>
+                                            <p class="mb-1 small">{{ log.body|truncatewords:8 }}</p>
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>{{ log.created_at|date:"d/m/Y H:i" }}
+                                            </small>
+                                        </div>
+                                        <div class="d-flex align-items-start gap-1">
+                                            <span class="badge {% if 'sent' in log.status %}bg-success{% elif 'failed' in log.status %}bg-danger{% else %}bg-warning{% endif %} small">
+                                                {{ log.status }}
+                                            </span>
+                                            <div class="log-actions">
+                                                <button type="button" class="btn btn-sm btn-outline-danger p-1" onclick="deleteLog(this, 'emplois')" title="Supprimer">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="text-center text-muted py-3">
+                                    <i class="fas fa-inbox fa-2x mb-2"></i>
+                                    <p class="small mb-0">Aucun e-mail envoyé</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h5 class="modal-title small">Confirmation de suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="if (confirmDeleteModal) confirmDeleteModal.hide()" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-2">
+                <p id="confirmDeleteMessage" class="small mb-0">Êtes-vous sûr de vouloir supprimer cet élément ?</p>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" onclick="if (confirmDeleteModal) confirmDeleteModal.hide()">Annuler</button>
+                <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteButton">Supprimer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Variables globales
+let currentDeleteId = null;
+let currentDeleteType = null;
+let currentBulkDeleteType = null;
+let confirmDeleteModal = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialiser le modal de confirmation
+    const modalElement = document.getElementById('confirmDeleteModal');
+    if (modalElement) {
+        confirmDeleteModal = new bootstrap.Modal(modalElement);
+    }
+
+    // Éléments DOM
+    const modeCards = document.querySelectorAll('.mode-card');
+    const modeInputs = document.querySelectorAll('input[name="mode"]');
+    const emailsContainer = document.getElementById('emailsContainer');
+    const selectedCount = document.getElementById('selectedCount');
+    const reservationResultBlock = document.getElementById('reservationResultBlock');
+    const selectAllBtn = document.getElementById('selectAll');
+    const deselectAllBtn = document.getElementById('deselectAll');
+    const emailForm = document.getElementById('emailForm');
+
+    // Fonction pour mettre à jour l'affichage du bloc reservation_result
+    function updateReservationBlock() {
+        const selectedMode = document.querySelector('input[name="mode"]:checked');
+        if (selectedMode) {
+            reservationResultBlock.style.display = (selectedMode.value === 'reservation') ? 'block' : 'none';
+            
+            // Mettre à jour les cartes de mode
+            modeCards.forEach(card => {
+                if (card.dataset.mode === selectedMode.value) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+        }
+    }
+
+    // Fonction pour mettre à jour le compteur d'emails sélectionnés
+    function updateSelectedCount() {
+        const selectedEmails = emailsContainer.querySelectorAll('input[type="checkbox"]:checked').length;
+        const totalEmails = emailsContainer.querySelectorAll('input[type="checkbox"]').length;
+        
+        if (selectedEmails === 0) {
+            selectedCount.textContent = 'Aucun email sélectionné';
+            selectedCount.className = 'mt-2 text-muted small';
+        } else if (selectedEmails === totalEmails) {
+            selectedCount.textContent = `Tous les emails sélectionnés (${selectedEmails})`;
+            selectedCount.className = 'mt-2 text-success small fw-bold';
+        } else {
+            selectedCount.textContent = `${selectedEmails} email(s) sélectionné(s)`;
+            selectedCount.className = 'mt-2 text-primary small fw-bold';
+        }
+    }
+
+    // Gestion des clics sur les cartes de mode
+    modeCards.forEach(card => {
+        card.addEventListener('click', function(e) {
+            if (!e.target.matches('input[type="radio"]')) {
+                const radioInput = this.querySelector('input[type="radio"]');
+                if (radioInput) {
+                    radioInput.checked = true;
+                    updateReservationBlock();
+                    loadEmailsForMode(radioInput.value);
+                }
+            }
+        });
+    });
+
+    // Gestion des changements de mode
+    modeInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            updateReservationBlock();
+            loadEmailsForMode(this.value);
+        });
+    });
+
+    // Gestion de la sélection/désélection de tous les emails
+    if (selectAllBtn) {
+        selectAllBtn.addEventListener('click', function() {
+            const checkboxes = emailsContainer.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = true;
+                const emailItem = checkbox.closest('.email-item');
+                if (emailItem) {
+                    emailItem.classList.add('selected');
+                }
+            });
+            updateSelectedCount();
+        });
+    }
+
+    if (deselectAllBtn) {
+        deselectAllBtn.addEventListener('click', function() {
+            const checkboxes = emailsContainer.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+                const emailItem = checkbox.closest('.email-item');
+                if (emailItem) {
+                    emailItem.classList.remove('selected');
+                }
+            });
+            updateSelectedCount();
+        });
+    }
+
+    // Gestion des clics sur les items d'email
+    if (emailsContainer) {
+        emailsContainer.addEventListener('click', function(e) {
+            const emailItem = e.target.closest('.email-item');
+            if (emailItem && !e.target.matches('input[type="checkbox"]')) {
+                const checkbox = emailItem.querySelector('input[type="checkbox"]');
+                if (checkbox) {
+                    checkbox.checked = !checkbox.checked;
+                    emailItem.classList.toggle('selected', checkbox.checked);
+                    updateSelectedCount();
+                }
+            }
+        });
+
+        // Gestion des changements de checkbox
+        emailsContainer.addEventListener('change', function(e) {
+            if (e.target.matches('input[type="checkbox"]')) {
+                const emailItem = e.target.closest('.email-item');
+                if (emailItem) {
+                    emailItem.classList.toggle('selected', e.target.checked);
+                    updateSelectedCount();
+                }
+            }
+        });
+    }
+
+    // Fonction pour charger les emails selon le mode
+    function loadEmailsForMode(mode) {
+        // Soumettre le formulaire pour recharger avec les nouvelles données
+        if (emailForm) {
+            // Créer un champ caché pour forcer le rechargement
+            let hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'refresh_emails';
+            hiddenInput.value = 'true';
+            emailForm.appendChild(hiddenInput);
+            emailForm.submit();
+        }
+    }
+
+    // Ajout des classes Bootstrap aux champs de formulaire
+    const subjectField = document.getElementById('id_subject');
+    const bodyField = document.getElementById('id_body');
+    
+    if (subjectField) {
+        subjectField.classList.add('form-control');
+        subjectField.placeholder = 'Sujet de votre message...';
+    }
+    if (bodyField) {
+        bodyField.classList.add('form-control');
+        bodyField.placeholder = 'Contenu de votre message...';
+        bodyField.rows = 4;
+    }
+
+    // Initialisation
+    updateReservationBlock();
+    updateSelectedCount();
+
+    // Ajout des classes aux éléments de formulaire
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.classList.add('form-check-input');
+    });
+    
+    document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        checkbox.classList.add('form-check-input', 'email-checkbox');
+    });
+
+    // Activer le mode sélection pour les logs au survol
+    document.querySelectorAll('.log-item').forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            const checkbox = this.querySelector('.log-checkbox');
+            if (checkbox) {
+                checkbox.style.display = 'block';
+            }
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            const checkbox = this.querySelector('.log-checkbox');
+            if (checkbox && !checkbox.checked) {
+                checkbox.style.display = 'none';
+            }
+        });
+    });
+});
+
+// Fonctions pour la gestion des logs
+function toggleAllLogs(type, checked) {
+    const checkboxes = document.querySelectorAll(`.log-selector[data-type="${type}"]`);
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = checked;
+        checkbox.style.display = checked ? 'block' : 'none';
+    });
+    updateBulkActions(type);
+}
+
+function updateBulkActions(type) {
+    const checkboxes = document.querySelectorAll(`.log-selector[data-type="${type}"]:checked`);
+    const bulkActions = document.getElementById(`${type}BulkActions`);
+    
+    if (bulkActions) {
+        if (checkboxes.length > 0) {
+            bulkActions.style.display = 'block';
+        } else {
+            bulkActions.style.display = 'none';
+        }
+    }
+}
+
+function clearSelection(type) {
+    toggleAllLogs(type, false);
+    const selectAllCheckbox = document.getElementById(`selectAll${type.charAt(0).toUpperCase() + type.slice(1)}`);
+    if (selectAllCheckbox) {
+        selectAllCheckbox.checked = false;
+    }
+}
+
+function deleteLog(button, type) {
+    const logItem = button.closest('.log-item');
+    if (!logItem) return;
+
+    const logId = logItem.dataset.logId;
+    const url = logItem.dataset.deleteUrl;
+
+    currentDeleteId = logId;
+    currentDeleteType = type;
+    
+    const messageElement = document.getElementById('confirmDeleteMessage');
+    if (messageElement) {
+        messageElement.textContent = 'Êtes-vous sûr de vouloir supprimer cet élément de l\'historique ?';
+    }
+    
+    const confirmButton = document.getElementById('confirmDeleteButton');
+    if (confirmButton) {
+        confirmButton.onclick = function() {
+            performDeleteLog(logId, type, url);
+        };
+    }
+    
+    if (confirmDeleteModal) {
+        confirmDeleteModal.show();
+    }
+}
+
+function deleteSelectedLogs(type) {
+    const logContainer = document.getElementById(`${type}LogsContainer`);
+    if (!logContainer) return;
+
+    const checkboxes = logContainer.querySelectorAll(`.log-selector[data-type="${type}"]:checked`);
+    const logIds = Array.from(checkboxes).map(cb => {
+        const item = cb.closest('.log-item');
+        return item ? item.dataset.logId : null;
+    }).filter(id => id !== null);
+    
+    if (logIds.length === 0) return;
+
+    const cardHeader = logContainer.closest('.card').querySelector('.card-header');
+    const url = cardHeader.dataset.bulkDeleteUrl;
+    
+    currentBulkDeleteType = type;
+    
+    const messageElement = document.getElementById('confirmDeleteMessage');
+    if (messageElement) {
+        messageElement.textContent = `Êtes-vous sûr de vouloir supprimer ${logIds.length} élément(s) de l'historique ?`;
+    }
+    
+    const confirmButton = document.getElementById('confirmDeleteButton');
+    if (confirmButton) {
+        confirmButton.onclick = function() {
+            performBulkDelete(logIds, type, url);
+        };
+    }
+    
+    if (confirmDeleteModal) {
+        confirmDeleteModal.show();
+    }
+}
+
+function performDeleteLog(logId, type, url) {
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Supprimer l'élément du DOM
+            const logElement = document.querySelector(`.log-item[data-log-id="${logId}"]`);
+            if (logElement) {
+                logElement.remove();
+            }
+            
+            // Mettre à jour le compteur
+            updateLogsCount(type);
+            
+            // Afficher un message de succès
+            showAlert('Élément supprimé avec succès', 'success');
+        } else {
+            showAlert('Erreur lors de la suppression: ' + (data.error || 'Unknown error'), 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('Erreur lors de la suppression: ' + error.message, 'error');
+    })
+    .finally(() => {
+        if (confirmDeleteModal) {
+            confirmDeleteModal.hide();
+        }
+    });
+}
+
+function performBulkDelete(logIds, type, url) {
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ log_ids: logIds, type: type })
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Supprimer les éléments du DOM
+            logIds.forEach(logId => {
+                const logElement = document.querySelector(`.log-item[data-log-id="${logId}"]`);
+                if (logElement) {
+                    logElement.remove();
+                }
+            });
+            
+            // Mettre à jour le compteur
+            updateLogsCount(type);
+            
+            // Cacher les actions en lot
+            clearSelection(type);
+            
+            // Cacher le modal
+            if (confirmDeleteModal) {
+                confirmDeleteModal.hide();
+            }
+            
+            // Afficher un message de succès
+            showAlert(`${logIds.length} élément(s) supprimé(s) avec succès`, 'success');
+        } else {
+            showAlert('Erreur lors de la suppression: ' + (data.error || 'Unknown error'), 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('Erreur lors de la suppression: ' + error.message, 'error');
+    });
+}
+
+function updateLogsCount(type) {
+    const container = document.getElementById(`${type}LogsContainer`);
+    const countElement = document.getElementById(`${type}LogsCount`);
+    if (container && countElement) {
+        const currentCount = container.querySelectorAll('.log-item').length;
+        countElement.textContent = currentCount;
+    }
+}
+
+function showAlert(message, type) {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const alertHtml = `
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed top-0 end-0 m-2" style="z-index: 9999; max-width: 280px;">
+            <span class="message-text small">${message}</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', alertHtml);
+    
+    // Supprimer l'alerte après 5 secondes
+    setTimeout(() => {
+        const alert = document.querySelector('.alert');
+        if (alert) {
+            alert.remove();
+        }
+    }, 5000);
+}
+
+// Fonction utilitaire pour récupérer le token CSRF
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

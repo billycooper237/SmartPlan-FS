@@ -1,0 +1,58 @@
+<!-- templates/403.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accès refusé</title>
+    <style>
+        .error-container {
+            max-width: 500px;
+            margin: 100px auto;
+            padding: 20px;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+        .error-code {
+            font-size: 72px;
+            color: #dc3545;
+            margin: 0;
+        }
+        .error-message {
+            font-size: 24px;
+            color: #333;
+            margin: 20px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <h1 class="error-code">403</h1>
+        <h2 class="error-message">Accès refusé</h2>
+        <p>{{ detail_message }}</p>
+        
+        {% if not user.is_authenticated %}
+            <p>Votre session a expiré. Veuillez vous reconnecter.</p>
+            <a href="{% url 'accounts:login' %}?session_expired=true" class="btn">
+                Se reconnecter
+            </a>
+        {% else %}
+            <p>Vous n'avez pas les permissions nécessaires pour accéder à cette page.</p>
+            <a href="{% url 'theme:home' %}" class="btn">Retour à l'accueil</a>
+            <a href="{% url 'accounts:logout' %}" class="btn">Se déconnecter</a>
+        {% endif %}
+    </div>
+</body>
+</html>

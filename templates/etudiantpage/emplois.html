@@ -1,0 +1,747 @@
+{% extends 'etudiantpage/base_etudiant.html' %}
+{% load theme_extras %}
+
+{% load static %}
+
+{% block title %}Emplois du Temps de ma Filière - Étudiant{% endblock %}
+
+{% block extra_css %}
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+:root {
+    --primary-gradient: linear-gradient(180deg, #2c3e50 0%, #34495e 50%, #2c3e50 100%);
+    --primary-color: #34495e;
+    --primary-dark: #2c3e50;
+    --accent-color: #3498db;
+    --success-color: #27ae60;
+    --info-color: #17a2b8;
+    --warning-color: #f39c12;
+    --light-bg: #f8f9fc;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 1rem 0;
+}
+
+.btn-enhanced {
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn-gradient-primary {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+}
+
+.btn-gradient-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+    color: white;
+}
+
+.btn-gradient-success {
+    background: linear-gradient(135deg, #27ae60 0%, #16a085 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+}
+
+.btn-gradient-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+    color: white;
+}
+
+.stats-card {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+    border: none;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-heavy);
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--primary-gradient);
+}
+
+.edt-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    box-shadow: var(--shadow-light);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.edt-table th {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1rem;
+    text-align: center;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.edt-table tbody th {
+    background: var(--white);
+    color: var(--text-dark);
+    border: 1px solid #e9ecef;
+    text-transform: none; /* Override uppercase */
+}
+
+.edt-table td {
+    padding: 0.75rem;
+    border: 1px solid #e9ecef;
+    text-align: center;
+    vertical-align: middle;
+    transition: all 0.3s ease;
+}
+
+.edt-cell {
+    min-height: 80px;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.edt-cell:hover {
+    background-color: #f1f3f4;
+    transform: scale(1.02);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.cours-info {
+    padding: 0.5rem;
+    border-radius: 8px;
+    margin: 2px;
+    font-size: 0.85rem;
+}
+
+.cours-cm {
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    border-left: 4px solid #2196f3;
+}
+
+.cours-td {
+    background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+    border-left: 4px solid #9c27b0;
+}
+
+.cours-tp {
+    background: linear-gradient(135deg, #e8f5e8, #c8e6c9);
+    border-left: 4px solid #4caf50;
+}
+
+.cours-default {
+    
+    
+}
+
+.badge-filiere {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 12px;
+    margin: 1px;
+}
+
+.salle-header {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1rem;
+    border-radius: 10px 10px 0 0;
+}
+
+.no-emploi {
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 2rem;
+    text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .edt-table {
+        font-size: 0.8rem;
+    }
+    
+    .cours-info {
+        font-size: 0.75rem;
+        padding: 0.3rem;
+    }
+    
+    .stats-card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Animation pour l'icône d'exportation */
+.export-icon {
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid page-container student-view">
+    
+    <!-- Header Section -->
+    {% if student_filiere %}
+    <span class="mt-2 badge filiere-badge">
+        <i class="fas fa-graduation-cap me-1"></i>
+        {{ student_filiere.nom }} - {{ student_filiere.niveau }}
+    </span>
+    {% endif %}
+    <div class="p-3 mb-4 bg-white rounded shadow d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-0 h3 text-dark fw-bold">
+                <i class="fas fa-door-open me-2" style="color: var(--accent-color);"></i>
+                Emplois du Temps de ma Filière
+            </h1>
+            {% if student_filiere %}
+                <span class="mt-2 badge filiere-badge">
+                    <i class="fas fa-graduation-cap me-1"></i>
+                    {{ student_filiere.nom }} - {{ student_filiere.niveau }}
+                </span>
+            {% endif %}
+        </div>
+        <div>
+            <span class="badge student-badge me-2">
+                <i class="fas fa-user-graduate me-1"></i>
+                Mode Étudiant
+            </span>
+            <a href="#" class="btn btn-gradient-success btn-enhanced" data-bs-toggle="modal" data-bs-target="#exportPdfModal">
+                <i class="fas fa-file-pdf export-icon me-1"></i>
+                Exporter PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Messages Django -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                <i class="fas fa-info-circle me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Information sur la filière -->
+    {% if not student_filiere %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Attention :</strong> Vous n'êtes pas associé à une filière. 
+            Veuillez contacter l'administration pour résoudre ce problème.
+        </div>
+    {% endif %}
+
+    <!-- Filtres pour les étudiants -->
+    <div class="mb-4 row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="text-white card-header bg-primary">
+                    <i class="fas fa-filter me-2"></i>Filtrer par Salle
+                </div>
+                <div class="card-body">
+                    <form method="get" class="d-flex">
+                        <select name="salle_id" class="form-select me-2">
+                            <option value="">Toutes les salles de ma filière</option>
+                            {% for salle_option in all_salles %}
+                                <option value="{{ salle_option.id }}" 
+                                        {% if selected_salle_id == salle_option.id %}selected{% endif %}>
+                                    {{ salle_option.nom }}
+                                    {% if salle_option.campus %} - {{ salle_option.campus.nom }}{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-1"></i>Filtrer
+                        </button>
+                        {% if selected_salle_id %}
+                            <a href="{% url 'theme:emplois_temps_student' %}" class="btn btn-secondary ms-2">
+                                <i class="fas fa-times me-1"></i>Effacer
+                            </a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="text-white card-header bg-info">
+                    <i class="fas fa-info-circle me-2"></i>Ma Filière
+                </div>
+                <div class="card-body">
+                    {% if student_filiere %}
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-graduation-cap fa-2x text-info me-3"></i>
+                            <div>
+                                <h6 class="mb-1">{{ student_filiere.nom }}</h6>
+                                <p class="mb-0 text-muted">{{ student_filiere.niveau }}</p>
+                                {% if student_filiere.description %}
+                                    <small class="text-muted">{{ student_filiere.description|truncatewords:10 }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="mb-0 text-muted">Aucune filière assignée</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="mb-4 row">
+        <div class="mb-3 col-xl-3 col-md-6">
+            <div class="py-2 shadow stats-card border-left-primary h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col me-2">
+                            <div class="mb-1 text-xs fw-bold text-primary text-uppercase">
+                                Salles Utilisées
+                            </div>
+                            <div class="mb-0 text-gray-800 h5 fw-bold">{{ total_salles }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-door-open fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3 col-xl-3 col-md-6">
+            <div class="py-2 shadow stats-card border-left-success h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col me-2">
+                            <div class="mb-1 text-xs fw-bold text-success text-uppercase">
+                                Cours Programmes
+                            </div>
+                            <div class="mb-0 text-gray-800 h5 fw-bold">{{ total_emplois }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-book fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3 col-xl-3 col-md-6">
+            <div class="py-2 shadow stats-card border-left-info h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col me-2">
+                            <div class="mb-1 text-xs fw-bold text-info text-uppercase">
+                                Ma Filière
+                            </div>
+                            <div class="mb-0 text-gray-800 h5 fw-bold">
+                                {% if student_filiere %}
+                                    {{ student_filiere.nom }}
+                                {% else %}
+                                    Non définie
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-graduation-cap fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3 col-xl-3 col-md-6">
+            <div class="py-2 shadow stats-card border-left-warning h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col me-2">
+                            <div class="mb-1 text-xs fw-bold text-warning text-uppercase">
+                                Niveau
+                            </div>
+                            <div class="mb-0 text-gray-800 h5 fw-bold">
+                                {% if student_filiere %}
+                                    {{ student_filiere.niveau }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-layer-group fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emplois du temps par salle -->
+<div class="row">
+    <div class="col-12">
+        {% if salles %}
+            {% for salle in salles %}
+                <div class="mb-5 shadow card">
+                    <div class="salle-header">
+                        <h5 class="mb-0 text-white fw-bold">
+                            <i class="fas fa-door-open me-2"></i>
+                            Salle : {{ salle.nom }}
+                            {% if salle.campus %}
+                                <small class="fw-normal"> (Campus: {{ salle.campus.nom }})</small>
+                            {% endif %}
+                            <span class="badge bg-light text-dark ms-2">
+                                Capacité : {{ salle.capacite|default:"N/A" }}
+                            </span>
+                        </h5>
+                    </div>
+                    
+                    <div class="card-body">
+                        {% if not salle.emplois_par_periode %}
+                            <div class="no-emploi">
+                                <i class="mb-3 fas fa-calendar-times fa-3x text-muted"></i>
+                                <p class="mb-0 text-muted">Aucun cours de votre filière n'est programmé dans cette salle.</p>
+                            </div>
+                        {% else %}
+                            <!-- Bouton Voir tous -->
+                            <div class="mb-2 text-end">
+                                <button class="btn btn-sm btn-gradient-primary voir-tous-btn" data-salle="{{ salle.id }}">
+                                    <i class="fas fa-eye me-1"></i> Voir tous
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary voir-moins-btn" data-salle="{{ salle.id }}" style="display:none;">
+                                    <i class="fas fa-eye-slash me-1"></i> Voir moins
+                                </button>
+                            </div>
+
+                            {% for periode, data in salle.emplois_par_periode.items %}
+                                <div class="mb-4 periode-block salle-{{ salle.id }}" {% if not data.latest_only %}style="display:none;"{% endif %}>
+                                    <h6 class="mb-3 text-center fw-bold" style="color: var(--primary-color);">
+                                        <i class="fas fa-clock me-2"></i>
+                                        Planning : {{ periode }}
+                                    </h6>
+
+                                    <div class="table-responsive">
+                                        <table class="table text-center align-middle shadow-sm table-bordered edt-table">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th><i class="fas fa-clock me-1"></i>Horaires</th>
+                                                    {% for jour_nom in jours_noms %}
+                                                        <th><i class="fas fa-calendar-day me-1"></i>{{ jour_nom }}</th>
+                                                    {% endfor %}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for row in data.table %}
+                                                <tr>
+                                                    <th class="fw-bold">{{ row.horaire }}</th>
+                                                    {% for emploi in row.jours %}
+                                                        <td class="p-1 edt-cell">
+                                                            {% if emploi %}
+                                                                <div class="cours-info cours-my-filiere">
+                                                                    <div>
+                                                                        <i class="fas fa-chalkboard-teacher me-1"></i>
+                                                                        <div class="mb-1 fw-bold text-dark">
+                                                                            {{ emploi.enseignement.get_ues_display|truncatechars:30 }}
+                                                                        </div>
+                                                                        
+                                                                        <span class="badge badge-filiere bg-primary">
+                                                                            {{ emploi.enseignement.ue.options }} 
+                                                                        </span>
+                                                                        
+                                                                        <div class="mb-1 text-muted" style="font-size: 0.75rem;">
+                                                                            {% for enseignant in emploi.enseignement.enseignant_responsable.all %}
+                                                                                <i class="fas fa-user-tie me-1"></i>
+                                                                                {{ enseignant.last_name }} {{ enseignant.first_name}}{% if not forloop.last %} | {% endif %}
+                                                                            {% endfor %}
+                                                                        </div>
+                                                                        
+                                                                        {% if emploi.enseignement.ue.options %}
+                                                                            <span class="badge badge-filiere bg-secondary">
+                                                                                {{ emploi.enseignement.ue.options }}
+                                                                            </span>
+                                                                        {% endif %}
+                                                                    </div>
+                                                                </div>
+                                                            {% endif %}
+                                                        </td>
+                                                    {% endfor %}
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="py-5 text-center">
+                    <i class="mb-3 fas fa-door-closed fa-4x text-muted"></i>
+                    <h4 class="text-muted">
+                        {% if student_filiere %}
+                            Aucun emploi du temps pour votre filière
+                        {% else %}
+                            Aucune filière assignée
+                        {% endif %}
+                    </h4>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal d'export PDF pour étudiant -->
+<div class="modal fade" id="exportPdfModal" tabindex="-1" aria-labelledby="exportPdfModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{% url 'theme:exporter_emploi_temps_pdf' %}" method="GET" id="exportPdfForm">
+                <div class="text-white modal-header" style="background: var(--primary-gradient);">
+                    <h5 class="modal-title" id="exportPdfModalLabel">
+                        <i class="fas fa-download me-2"></i>
+                        Exporter l'emploi du temps de ma filière
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-calendar me-2"></i>Sélectionner la période
+                        </label>
+                        <div class="mb-2 form-check">
+                            <input class="form-check-input" type="radio" name="date_range_type" id="recent_dates" value="recent" checked>
+                            <label class="form-check-label" for="recent_dates">
+                                Période la plus récente
+                            </label>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input class="form-check-input" type="radio" name="date_range_type" id="custom_dates" value="custom">
+                            <label class="form-check-label" for="custom_dates">
+                                Période spécifique
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="customDateFields" style="display: none;">
+                        <div class="mb-3">
+                            <label for="date_debut" class="form-label">Date de début</label>
+                            <input type="date" class="form-control" id="date_debut" name="date_debut">
+                        </div>
+                        <div class="mb-3">
+                            <label for="date_fin" class="form-label">Date de fin</label>
+                            <input type="date" class="form-control" id="date_fin" name="date_fin">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-history me-2"></i>Périodes disponibles pour ma filière
+                        </label>
+                        <div class="available-periods">
+                            {% for periode in student_periodes_disponibles %}
+                                <div class="period-item" data-debut="{{ periode.debut|date:'Y-m-d' }}" data-fin="{{ periode.fin|date:'Y-m-d' }}"
+                                     onclick="selectPeriod('{{ periode.debut|date:'Y-m-d' }}', '{{ periode.fin|date:'Y-m-d' }}')">
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    {{ periode.label }}
+                                </div>
+                            {% empty %}
+                                <div class="py-2 text-center text-muted">
+                                    Aucune période disponible
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Annuler
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-download me-1"></i>Exporter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Animation au scroll
+window.addEventListener('scroll', function() {
+    const cards = document.querySelectorAll('.stats-card');
+    cards.forEach(card => {
+        const cardTop = card.getBoundingClientRect().top;
+        const cardVisible = 150;
+        
+        if (cardTop < window.innerHeight - cardVisible) {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }
+    });
+});
+
+// Tooltip pour les cours tronqués
+document.addEventListener('DOMContentLoaded', function() {
+    const coursInfo = document.querySelectorAll('.cours-info .fw-bold');
+    coursInfo.forEach(info => {
+        if (info.textContent.includes('...')) {
+            info.title = info.textContent;
+        }
+    });
+});
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.voir-tous-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const salleId = this.getAttribute('data-salle');
+            document.querySelectorAll('.salle-' + salleId).forEach(block => {
+                block.style.display = 'block';
+            });
+            this.style.display = 'none'; // cacher le bouton après clic
+        });
+    });
+});
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.voir-tous-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const salleId = this.getAttribute('data-salle');
+            
+            // Afficher toutes les périodes
+            document.querySelectorAll('.salle-' + salleId).forEach(block => {
+                block.style.display = 'block';
+            });
+
+            // Switch boutons
+            this.style.display = 'none';
+            document.querySelector('.voir-moins-btn[data-salle="' + salleId + '"]').style.display = 'inline-block';
+        });
+    });
+
+    document.querySelectorAll('.voir-moins-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const salleId = this.getAttribute('data-salle');
+            
+            // Masquer toutes sauf la plus récente
+            document.querySelectorAll('.salle-' + salleId).forEach(block => {
+                if (!block.querySelector('table')) return; // sécurité
+                if (!block.getAttribute('style') || block.getAttribute('style').indexOf('display:none;') === -1) {
+                    if (!block.innerHTML.includes('latest_only')) {
+                        block.style.display = 'none';
+                    }
+                }
+            });
+
+            // On ne laisse visible que la plus récente
+            const allBlocks = document.querySelectorAll('.salle-' + salleId);
+            if (allBlocks.length) {
+                allBlocks[0].style.display = 'block';
+            }
+
+            // Switch boutons
+            this.style.display = 'none';
+            document.querySelector('.voir-tous-btn[data-salle="' + salleId + '"]').style.display = 'inline-block';
+        });
+    });
+});
+
+function selectPeriod(dateDebut, dateFin) {
+    document.getElementById('custom_dates').checked = true;
+    document.getElementById('date_debut').value = dateDebut;
+    document.getElementById('date_fin').value = dateFin;
+    document.getElementById('customDateFields').style.display = 'block';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const recentRadio = document.getElementById('recent_dates');
+    const customRadio = document.getElementById('custom_dates');
+    const customDateFields = document.getElementById('customDateFields');
+    
+    if(recentRadio) {
+        recentRadio.addEventListener('change', function() {
+            if (this.checked) {
+                customDateFields.style.display = 'none';
+                document.getElementById('date_debut').value = '';
+                document.getElementById('date_fin').value = '';
+            }
+        });
+    }
+    
+    if(customRadio) {
+        customRadio.addEventListener('change', function() {
+            if (this.checked) {
+                customDateFields.style.display = 'block';
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

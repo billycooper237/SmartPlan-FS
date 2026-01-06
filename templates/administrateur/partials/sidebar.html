@@ -1,0 +1,314 @@
+{% load static %}
+
+<style>
+/* Styles personnalisés pour la barre latérale */
+.sidebar {
+    background: #0a1f35 !important;
+    background: linear-gradient(180deg, #0a1f35 0%, #154169 50%, #0f2d4a 100%) !important;
+    box-shadow: inset -5px 0 15px rgba(0, 0, 0, 0.2);
+}
+
+.sidebar .sidebar-brand {
+    color: white !important;
+}
+
+.sidebar .sidebar-brand-text {
+    color: white !important;
+}
+
+.sidebar .sidebar-divider {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.sidebar .sidebar-heading {
+    color: rgba(255, 255, 255, 0.8) !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.sidebar .nav-item .nav-link {
+    color: rgba(255, 255, 255, 0.9) !important;
+    transition: all 0.3s ease;
+}
+
+.sidebar .nav-item .nav-link:hover {
+    color: white !important;
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    border-radius: 5px;
+    transform: translateX(5px);
+}
+
+.sidebar .nav-item.active .nav-link {
+    color: white !important;
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%) !important;
+    border-radius: 5px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    border-left: 3px solid rgba(255, 255, 255, 0.5);
+}
+
+.sidebar .nav-item .nav-link i {
+    color: rgba(255, 255, 255, 0.8) !important;
+    margin-right: 10px;
+}
+
+.sidebar .collapse-inner {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar .collapse-header {
+    color: #154169 !important;
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+.sidebar .collapse-item {
+    color: #154169 !important;
+    transition: all 0.2s ease;
+}
+
+.sidebar .collapse-item:hover {
+    color: #0f2d4a !important;
+    background-color: rgba(21, 65, 105, 0.1) !important;
+    border-radius: 4px;
+    transform: translateX(3px);
+}
+
+.sidebar .sidebar-card {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+}
+
+.sidebar .sidebar-card p {
+    color: white !important;
+}
+
+.sidebar .sidebar-card .btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+    transition: all 0.3s ease;
+}
+
+.sidebar .sidebar-card .btn-success:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+#sidebarToggle {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+    transition: all 0.3s ease;
+}
+
+#sidebarToggle:hover {
+    background-color: rgba(255, 255, 255, 0.3) !important;
+    transform: scale(1.1);
+}
+</style>
+
+<ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+    <!-- Sidebar - Brand -->
+    <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{% url 'theme:page_admin' %}">
+        <div class="sidebar-brand-icon ">
+            <img src="{% static 'img/logo1.jpg' %}" alt="image" style="width: 50px; height: 50px;" class=" rounded-5">
+        </div>
+        <div class="mx-3 sidebar-brand-text">Smart-FS Admin</div>
+    </a>
+
+    <!-- Divider -->
+    <hr class="my-0 sidebar-divider">
+
+    <!-- Nav Item - Dashboard -->
+    <li class="nav-item active">
+        <a class="nav-link" href="{% url 'theme:page_admin' %}">
+            <i class="fas fa-fw fa-tachometer-alt"></i>
+            <span>Dashboard</span></a>
+    </li>
+
+    <!-- Divider -->
+    <hr class="sidebar-divider">
+
+    <!-- Heading -->
+    <div class="sidebar-heading">
+        Principal
+    </div>
+
+    <!-- Nav Item - Tables -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEmplois"
+            aria-expanded="true" aria-controls="collapseEmplois">
+            <i class="fas fa-calendar-day"></i>
+            <span>EMPLOIS DE TEMPS</span>
+        </a>
+        <div id="collapseEmplois" class="collapse" aria-labelledby="headingEmplois" data-parent="#accordionSidebar">
+            <div class="py-2 bg-white rounded collapse-inner">
+                <h6 class="collapse-header">GESTION DES EMPLOIS</h6>
+                <a class="collapse-item" href="{% url 'theme:emplois_temps' cycle='classique' %}">Classique</a>
+                <a class="collapse-item" href="{% url 'theme:emplois_temps' cycle='professionnel' %}">Professionnel</a>
+            </div>
+        </div>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'accounts:gestion_utilisateurs' %}">
+            <i class="fas fa-users"></i>
+            <span>GESTION DES ADMINS</span></a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'accounts:emplois_admin_view' %}">
+            <i class="fas fa-chair"></i>
+            <span>MES PROGRAMMATIONS</span></a>
+    </li>
+    <!-- Divider -->
+    <hr class="sidebar-divider">
+
+    <!-- Heading -->
+    <div class="sidebar-heading">
+        Gestion utilisateurs
+    </div>
+
+    <!-- Nav Item - Pages Collapse Menu -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseTwo"
+            aria-expanded="true" aria-controls="collapseTwo">
+            <i class="fas fa-graduation-cap"></i>
+            <span>ETUDIANTS</span>
+        </a>
+        <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+            <div class="py-2 bg-white rounded collapse-inner">
+                <h6 class="collapse-header">GESTION DES ETUDIANTS</h6>
+                <a class="collapse-item" href="{% url 'theme:visualiser_etudiants'%}">Visualiser</a>
+            </div>
+        </div>
+    </li>
+
+    <!-- Nav Item - Utilities Collapse Menu -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseUtilities"
+            aria-expanded="true" aria-controls="collapseUtilities">
+            <i class="fas fa-chalkboard-teacher"></i>
+            <span>ENSEIGNANTS</span>
+        </a>
+        <div id="collapseUtilities" class="collapse" aria-labelledby="headingUtilities"
+            data-parent="#accordionSidebar">
+            <div class="py-2 bg-white rounded collapse-inner">
+                <h6 class="collapse-header">GESTION DES ENSEIGNANTS</h6>
+                <a class="collapse-item" href="{% url 'theme:visualiser_enseignants' %}">Visualiser</a>
+                <a class="collapse-item" href="{% url 'accounts:admin_indisponibilites_list' %}">Indisponibilité</a>
+            </div>
+        </div>
+    </li>
+
+    <!-- Divider -->
+    <hr class="sidebar-divider">
+
+    <!-- Heading -->
+    <div class="sidebar-heading">
+        GESTION DES RESSOURCES
+    </div>
+
+   <!-- Nav Item - Pages Collapse Menu -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePages"
+            aria-expanded="true" aria-controls="collapsePages">
+            <i class="fas fa-book"></i>
+            <span>UE</span>
+        </a>
+        <div id="collapsePages" class="collapse" aria-labelledby="headingPages" data-parent="#accordionSidebar">
+            <div class="py-2 bg-white rounded collapse-inner">
+                <h6 class="collapse-header">GESTION DES UE</h6>
+                <a class="collapse-item" href="{% url 'theme:visualiser_ue' %}">Visualiser</a>
+            </div>
+        </div>
+    </li>
+    <li class="nav-item">
+            <a class="nav-link" href="{% url 'theme:visualiser_enseignement'%}">
+                <i class="fas fa-pencil-alt"></i>
+                <span>ENSEIGNEMENTS</span></a>
+    </li>
+
+    <!-- Nav Item - Charts -->
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'theme:visualiser_salle' %}">
+            <i class="fas fa-chair"></i>
+            <span>SALLES</span></a>
+    </li>
+        <!-- Nav Item - Charts -->
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'theme:visualiser_materiel' %}">
+            <i class="fas fa-laptop"></i>
+            <span>MATERIELS</span></a>
+    </li>
+
+    <!-- Nav Item - Tables -->
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'theme:visualiser_filiere' %}">
+            <i class="fas fa-university"></i>
+            <span>FILIERES</span></a>
+    </li>
+    <!-- Nav Item - Tables -->
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'theme:visualiser_campus' %}">
+            <i class="fas fa-university"></i>
+            <span>CAMPUS</span></a>
+    </li>
+
+    <!-- Divider -->
+    <hr class="sidebar-divider d-none d-md-block">
+
+    <div class="sidebar-heading">
+        PLUS
+    </div>
+
+     <!-- Nav Item - Charts -->
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'reservation:admin_gestion_reservations'%}">
+            <i class="fas fa-calendar-check"></i>
+            <span>RESERVATIONS</span></a>
+    </li>
+
+     <!-- Nav Item - Tables -->
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'reservation:gerer_incident'%}">
+            <i class="fas fa-comment"></i>
+            <span>INCIDENTS</span></a>
+    </li>
+
+      <!-- Nav Item - Tables -->
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'accounts:send_bulk_email' %}">
+            <i class="fas fa-comment"></i>
+            <span>EMAIL</span></a>
+    </li>
+      <!-- Nav Item - Tables -->
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'accounts:visualiser_jours_feries' %}">
+            <i class="fas fa-calendar-days"></i>
+            <span>JOURS FERIES</span></a>
+    </li>
+    
+    
+    <!-- Divider -->
+    <hr class="sidebar-divider d-none d-md-block">
+
+    <!-- Sidebar Toggler (Sidebar) -->
+    <div class="text-center d-none d-md-inline">
+        <button class="border-0 rounded-circle" id="sidebarToggle"></button>
+    </div>
+
+     <!-- Sidebar Message -->
+    <div class="sidebar-card d-none d-lg-flex">
+        <img class="mb-2 sidebar-card-illustration" src="{% static 'img/undraw_rocket.svg' %}" alt="...">
+        <p class="mb-2 text-center"><strong>SmartPlanU.FS</strong> dispose d'un support actif 24h/24</p>
+        <a class="btn btn-success btn-sm" href="#">Contacter le support</a>
+    </div>
+
+</ul>
+

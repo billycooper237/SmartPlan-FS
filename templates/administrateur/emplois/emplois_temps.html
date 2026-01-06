@@ -1,0 +1,817 @@
+{% extends 'administrateur/base_simple.html' %}
+
+{% load static %}
+
+{% block title %}Gestion des Emplois du Temps - Smart Admin{% endblock %}
+
+{% block extra_css %}
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Font Awesome -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+/* Styles CSS complets restent identiques */
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+:root {
+    --primary-gradient: linear-gradient(180deg, #0a1f35 0%, #154169 50%, #0f2d4a 100%);
+    --primary-color: #154169;
+    --primary-dark: #0a1f35;
+    --accent-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --light-bg: #f8f9fc;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 1rem 0;
+    position: relative;
+    min-height: 100vh;
+    padding-bottom: 80px; /* Espace pour le footer */
+}
+
+.btn-enhanced {
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn-primary-enhanced {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 4px 15px rgba(21, 65, 105, 0.3);
+}
+
+.btn-primary-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(21, 65, 105, 0.4);
+    color: white;
+}
+
+.btn-success-enhanced {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success-enhanced:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+    color: white;
+}
+
+.stats-card {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+    border: none;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-heavy);
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--primary-gradient);
+}
+
+.edt-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    box-shadow: var(--shadow-light);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.edt-table th {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1rem;
+    text-align: center;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.edt-table td {
+    padding: 0.75rem;
+    border: 1px solid #e9ecef;
+    text-align: center;
+    vertical-align: middle;
+    transition: all 0.3s ease;
+}
+
+.edt-cell {
+    min-height: 80px;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.edt-cell:hover {
+    background-color: #f1f3f4;
+    transform: scale(1.02);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.delete-tag {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    color: var(--danger-color);
+    cursor: pointer;
+    opacity: 0.5;
+    transition: all 0.3s ease;
+    font-size: 0.8rem;
+    z-index: 10;
+}
+
+.delete-tag:hover {
+    opacity: 1;
+    transform: scale(1.2);
+}
+
+.btn-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+}
+
+.btn-gradient-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    border: none;
+    color: white;
+}
+
+.btn-gradient-primary:hover,
+.btn-gradient-success:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Styles pour l'affichage de toutes les périodes */
+.all-periods-section {
+    display: none;
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+}
+
+.period-header {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.period-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+/* Styles supplémentaires pour le modal de sélection de dates */
+.date-range-modal .modal-dialog {
+    max-width: 500px;
+}
+
+.date-range-modal .form-label {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.date-range-modal .flatpickr-input {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 0.375rem 0.75rem;
+}
+
+.available-periods {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 0.5rem;
+    background-color: #f8f9fa;
+}
+
+.period-item {
+    padding: 0.5rem;
+    border-bottom: 1px solid #dee2e6;
+    cursor: pointer;
+}
+
+.period-item:last-child {
+    border-bottom: none;
+}
+
+.period-item:hover {
+    background-color: #e9ecef;
+}
+
+.period-item.selected {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* Styles pour le footer fixe */
+.footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1rem 0;
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.footer-text {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .main-container {
+        padding: 1rem;
+    }
+    
+    .edt-table {
+        font-size: 0.8rem;
+    }
+    
+    .period-header {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .footer-content {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header Section avec sélecteur de cycle -->
+    <div class="p-3 mb-4 bg-white rounded shadow d-flex justify-content-between align-items-center">
+        <h1 class="mb-0 h3 text-dark fw-bold">
+            <i class="fas fa-calendar-alt me-2 text-primary"></i>
+            Visualisation des emplois du temps - Cycle {{ current_cycle|title }}
+        </h1>
+        <div class="d-flex align-items-center">
+            <!-- Sélecteur de cycle -->
+            <div class="me-3 btn-group">
+                <button type="button" class="shadow btn btn-{% if current_cycle == 'classique' %}primary{% else %}outline-primary{% endif %} btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fas fa-filter me-1"></i>
+                    Cycle: {{ current_cycle|title }}
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item {% if current_cycle == 'classique' %}active{% endif %}" href="?cycle=classique">Classique</a></li>
+                    <li><a class="dropdown-item {% if current_cycle == 'professionnel' %}active{% endif %}" href="?cycle=professionnel">Professionnel</a></li>
+                    <li><a class="dropdown-item {% if current_cycle == 'tous' %}active{% endif %}" href="?cycle=tous">Tous les cycles</a></li>
+                </ul>
+            </div>
+
+            <button class="shadow btn btn-gradient-success btn-sm me-2" data-bs-toggle="modal" data-bs-target="#addFiliereModal">
+                <i class="fas fa-plus fa-sm me-1"></i> Ajouter emplois
+            </button>
+            <button class="shadow btn btn-gradient-primary btn-sm" data-bs-toggle="modal" data-bs-target="#exportPdfModal">
+                <i class="fas fa-download fa-sm me-1"></i> Exporter PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- Messages Django filtrés par cycle -->
+    {% if messages %}
+        {% for message in messages %}
+            {% if message.extra_tags == current_cycle or not message.extra_tags %}
+            <div class="alert alert-dismissible fade show {% if message.extra_tags %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <!-- Statistics Cards -->
+    <div class="mb-4 row">
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card stats-card border-left-info h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col me-2">
+                            <div class="mb-1 text-xs fw-bold text-info text-uppercase">
+                                Total Étudiants
+                            </div>
+                            <div class="mb-0 text-gray-800 h5 fw-bold">{{ all_student_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-graduation-cap fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4 col-xl-3 col-md-6">
+            <div class="py-2 shadow card stats-card border-left-primary h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col me-2">
+                            <div class="mb-1 text-xs fw-bold text-primary text-uppercase">
+                                Total Emplois
+                            </div>
+                            <div class="mb-0 text-gray-800 h5 fw-bold">{{ all_emplois_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="text-gray-300 fas fa-calendar-day fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emplois du temps par filière -->
+    <div class="row">
+        <div class="col-12">
+            {% if filieres %}
+                {% for filiere in filieres %}
+                    <div class="mb-5 shadow card">
+                        <div class="text-white card-header d-flex justify-content-between align-items-center" style="background: var(--primary-gradient);">
+                            <h6 class="mb-0 fw-bold">
+                                <i class="fas fa-book me-2"></i>
+                                Filière : {{ filiere.nom }} Niveau {{ filiere.niveau }}
+                                <span class="badge bg-light text-dark ms-2">{{ filiere.cycle|title }}</span>
+                            </h6>
+                            {% if filiere.emplois.exists %}
+                            <button class="btn btn-sm btn-light view-all-periods-btn" data-filiere-id="{{ filiere.id }}">
+                                <i class="fas fa-eye me-1"></i> Voir toutes les périodes
+                            </button>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            {% if not filiere.emplois.exists %}
+                                <div class="py-5 text-center">
+                                    <i class="mb-3 fas fa-calendar-times fa-3x text-muted"></i>
+                                    <p class="text-muted">Aucun emploi du temps enregistré pour cette filière.</p>
+                                </div>
+                            {% else %}
+                                <!-- Section pour la période la plus récente -->
+                                {% with filiere.first_periode as first_periode %}
+                                {% if first_periode %}
+                                <div class="mb-4">
+                                    <h6 class="mb-3 text-center text-primary fw-bold">
+                                        <i class="fas fa-clock me-2"></i>
+                                        Emploi du temps ({{ first_periode.0 }})
+                                    </h6>
+
+                                    <div class="table-responsive">
+                                        <table class="table text-center align-middle shadow-sm table-bordered">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th><i class="fas fa-clock me-1"></i>Horaires</th>
+                                                    {% for jour_nom in jours_noms %}
+                                                        <th><i class="fas fa-calendar-day me-1"></i>{{ jour_nom }}</th>
+                                                    {% endfor %}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for row in first_periode.1.table %}
+                                                <tr>
+                                                    <th class="fw-bold">{{ row.horaire }}</th>
+                                                    {% for emploi in row.jours %}
+                                                        <td class="edt-cell">
+                                                            {% if emploi %}
+                                                                <span class="delete-tag" data-bs-toggle="modal" data-bs-target="#deleteEmploisCell-{{ emploi.id }}">
+                                                                    <i class="fas fa-trash"></i>
+                                                                </span>
+                                                                <div class="p-2 rounded bg-light">
+                                                                    <strong class="text-primary">{{ emploi.enseignement.ue.code }}</strong><br>
+                                                                    {% if emploi.enseignement.ue.options %}
+                                                                        <div class="text-dark">{{ emploi.enseignement.ue.options }}</div>
+                                                                    {% endif %}
+                                                                    <small class="text-muted">
+                                                                        {% for enseignant in emploi.enseignement.enseignant_responsable.all %}
+                                                                            {{ enseignant.last_name }} {{ enseignant.first_name}}{% if not forloop.last %} | {% endif %}
+                                                                        {% endfor %}
+                                                                    </small><br>
+                                                                    <em class="text-success">{{ emploi.salle.nom }}</em>
+                                                                </div>
+                                                            {% endif %}
+                                                        </td>
+                                                    {% endfor %}
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% endwith %}
+
+                                <!-- Section pour toutes les périodes -->
+                                <div class="all-periods-section" id="all-periods-{{ filiere.id }}">
+                                    {% for periode, data in filiere.emplois_par_periode.items %}
+                                        <div class="mb-4 period-item">
+                                            <div class="period-header">
+                                                <span class="period-title">
+                                                    <i class="fas fa-calendar me-2"></i>
+                                                    Période : {{ periode }}
+                                                </span>
+                                                <span class="badge bg-info">
+                                                    {{ data.table|length }} créneau(x)
+                                                </span>
+                                            </div>
+
+                                            <div class="table-responsive">
+                                                <table class="table text-center align-middle shadow-sm table-bordered">
+                                                    <thead class="table-dark">
+                                                        <tr>
+                                                            <th><i class="fas fa-clock me-1"></i>Horaires</th>
+                                                            {% for jour_nom in jours_noms %}
+                                                                <th><i class="fas fa-calendar-day me-1"></i>{{ jour_nom }}</th>
+                                                            {% endfor %}
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for row in data.table %}
+                                                        <tr>
+                                                            <th class="fw-bold">{{ row.horaire }}</th>
+                                                            {% for emploi in row.jours %}
+                                                                <td class="edt-cell">
+                                                                    {% if emploi %}
+                                                                        <span class="delete-tag" data-bs-toggle="modal" data-bs-target="#deleteEmploisCell-{{ emploi.id }}">
+                                                                            <i class="fas fa-trash"></i>
+                                                                        </span>
+                                                                        <div class="p-2 rounded bg-light">
+                                                                            <strong class="text-primary">{{ emploi.enseignement.ue.code }}</strong><br>
+                                                                            <small class="text-muted">
+                                                                                {% for enseignant in emploi.enseignement.enseignant_responsable.all %}
+                                                                                    {{ enseignant.last_name }} {{ enseignant.first_name }}{% if not forloop.last %} | {% endif %}
+                                                                                {% endfor %}
+                                                                            </small><br>
+                                                                            <em class="text-success">{{ emploi.salle.nom }}</em>
+                                                                        </div>
+                                                                    {% endif %}
+                                                                </td>
+                                                            {% endfor %}
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="py-5 text-center">
+                    <i class="mb-3 fas fa-calendar-times fa-4x text-muted"></i>
+                    <h4 class="text-muted">Aucune filière trouvée pour le cycle {{ current_cycle|title }}</h4>
+                    <p class="text-muted">Changer de cycle ou ajouter des filières.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Modals de suppression -->
+{% for filiere in filieres %}
+    {% for emploi in filiere.emplois.all %}
+            <div class="modal fade" id="deleteEmploisCell-{{ emploi.id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                Confirmer la suppression
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            Voulez-vous vraiment supprimer l'emploi concernant le cours 
+                            <span class="text-primary fw-bold">{{ emploi.enseignement.get_ues_display }}</span> 
+                            à la salle <span class="text-primary fw-bold">{{ emploi.salle.nom }}</span> ?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <a class="btn btn-danger" href="{% url 'theme:delete_emploi_by_cell' emploi.id %}?cycle={{ current_cycle }}">
+                                <i class="fas fa-trash me-1"></i> Supprimer
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    {% endfor %}
+{% endfor %}
+
+<!-- Modal de sélection de filière -->
+<div class="modal fade" id="addFiliereModal" tabindex="-1" aria-labelledby="addFiliereModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{% url 'theme:show_add_emploi' %}" method="GET">
+                <input type="hidden" name="cycle" value="{{ current_cycle }}">
+                <div class="text-white modal-header" style="background: var(--primary-gradient);">
+                    <h5 class="modal-title" id="addFiliereModalLabel">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        Sélectionner la filière et le semestre
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="addFiliereError" class="alert alert-danger" style="display: none;"></div>
+                    <div class="mb-3">
+                        <label for="filiere-select" class="form-label fw-bold">
+                            <i class="fas fa-book me-2"></i>Filière (Cycle {{ current_cycle|title }})
+                        </label>
+                        <select name="filiere_id" id="filiere-select" class="form-select" required>
+                            <option value="">-- Sélectionner une filière --</option>
+                            {% for filiere in filieres %}
+                                {% if filiere.cycle == current_cycle or current_cycle == 'tous' %}
+                                <option value="{{ filiere.id }}">
+                                    {{ filiere.nom }} Niveau {{ filiere.niveau }} 
+                                </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="semestre-select" class="form-label fw-bold">
+                            <i class="fas fa-calendar me-2"></i>Semestre
+                        </label>
+                        <select name="semestre" id="semestre-select" class="form-select" required>
+                            <option value="">-- Sélectionner un semestre --</option>
+                            <option value="S1">Semestre 1</option>
+                            <option value="S2">Semestre 2</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Annuler
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-arrow-right me-1"></i>Continuer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal d'export PDF -->
+<div class="modal fade date-range-modal" id="exportPdfModal" tabindex="-1" aria-labelledby="exportPdfModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{% url 'theme:admin_export_pdf' %}" method="GET" id="exportPdfForm">
+                <input type="hidden" name="cycle" value="{{ current_cycle }}">
+                <div class="text-white modal-header" style="background: var(--primary-gradient);">
+                    <h5 class="modal-title" id="exportPdfModalLabel">
+                        <i class="fas fa-download me-2"></i>
+                        Exporter les emplois du temps en PDF
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-calendar me-2"></i>Période d'export
+                        </label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="date_range_type" id="all_dates" value="all" checked>
+                            <label class="form-check-label" for="all_dates">
+                                Toutes les périodes
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="date_range_type" id="custom_dates" value="custom">
+                            <label class="form-check-label" for="custom_dates">
+                                Période spécifique
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="customDateFields" style="display: none;">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-calendar-alt me-2"></i>Périodes disponibles
+                            </label>
+                            <div class="available-periods">
+                                {% if periodes_disponibles %}
+                                    {% for periode in periodes_disponibles %}
+                                        <div class="period-item" 
+                                             data-debut="{{ periode.debut|date:'Y-m-d' }}" 
+                                             data-fin="{{ periode.fin|date:'Y-m-d' }}">
+                                            {{ periode.label }}
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="py-2 text-center text-muted">
+                                        Aucune période disponible
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="date_debut" class="form-label fw-bold">
+                                <i class="fas fa-play-circle me-2"></i>Date de début
+                            </label>
+                            <input type="text" class="form-control flatpickr-input" id="date_debut" name="date_debut" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="date_fin" class="form-label fw-bold">
+                                <i class="fas fa-stop-circle me-2"></i>Date de fin
+                            </label>
+                            <input type="text" class="form-control flatpickr-input" id="date_fin" name="date_fin" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Annuler
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-file-pdf me-1"></i>Exporter PDF
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/fr.js"></script>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialiser les datepickers
+    flatpickr("#date_debut", {
+        locale: "fr",
+        dateFormat: "Y-m-d",
+        allowInput: true
+    });
+    
+    flatpickr("#date_fin", {
+        locale: "fr",
+        dateFormat: "Y-m-d",
+        allowInput: true
+    });
+
+    // Gestion de l'affichage des champs de date personnalisés
+    const dateRangeTypeRadios = document.querySelectorAll('input[name="date_range_type"]');
+    const customDateFields = document.getElementById('customDateFields');
+    
+    dateRangeTypeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                customDateFields.style.display = 'block';
+            } else {
+                customDateFields.style.display = 'none';
+            }
+        });
+    });
+
+    // Gestion de la sélection des périodes disponibles
+    const periodItems = document.querySelectorAll('.period-item');
+    const dateDebutInput = document.getElementById('date_debut');
+    const dateFinInput = document.getElementById('date_fin');
+    const customDatesRadio = document.getElementById('custom_dates');
+    
+    periodItems.forEach(item => {
+        item.addEventListener('click', function() {
+            // Sélectionner l'option de période personnalisée
+            customDatesRadio.checked = true;
+            customDateFields.style.display = 'block';
+            
+            // Remplir les champs de date
+            dateDebutInput.value = this.getAttribute('data-debut');
+            dateFinInput.value = this.getAttribute('data-fin');
+            
+            // Mettre en surbrillance l'élément sélectionné
+            periodItems.forEach(i => i.classList.remove('selected'));
+            this.classList.add('selected');
+        });
+    });
+
+    // Validation du formulaire
+    document.getElementById('exportPdfForm').addEventListener('submit', function(e) {
+        const dateRangeType = document.querySelector('input[name="date_range_type"]:checked').value;
+        
+        if (dateRangeType === 'custom') {
+            if (!dateDebutInput.value || !dateFinInput.value) {
+                e.preventDefault();
+                alert('Veuillez sélectionner une date de début et une date de fin.');
+                return false;
+            }
+            
+            const debut = new Date(dateDebutInput.value);
+            const fin = new Date(dateFinInput.value);
+            
+            if (debut > fin) {
+                e.preventDefault();
+                alert('La date de début ne peut pas être après la date de fin.');
+                return false;
+            }
+        }
+    });
+
+    // Gestion du bouton "Voir toutes les périodes"
+    const viewButtons = document.querySelectorAll('.view-all-periods-btn');
+    
+    viewButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const filiereId = this.getAttribute('data-filiere-id');
+            const allPeriodsSection = document.getElementById(`all-periods-${filiereId}`);
+            
+            if (allPeriodsSection.style.display === 'none' || allPeriodsSection.style.display === '') {
+                allPeriodsSection.style.display = 'block';
+                this.innerHTML = '<i class="fas fa-eye-slash me-1"></i> Masquer les périodes';
+            } else {
+                allPeriodsSection.style.display = 'none';
+                this.innerHTML = '<i class="fas fa-eye me-1"></i> Voir toutes les périodes';
+            }
+        });
+    });
+});
+
+// Filtre template pour récupérer le premier élément d'un dictionnaire
+function first(dict) {
+    if (dict && dict.length > 0) {
+        return dict[0];
+    }
+    return null;
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,817 @@
+{% extends 'administrateur/base_simple.html' %}
+
+{% load static %}
+
+{% block title %}Gestion des Utilisateurs - Smart Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+* {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Variables CSS pour la cohérence des couleurs */
+:root {
+    --primary-gradient: linear-gradient(180deg, #0a1f35 0%, #154169 50%, #0f2d4a 100%);
+    --primary-color: #154169;
+    --primary-dark: #0a1f35;
+    --accent-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --light-bg: #f8f9fc;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Page container */
+.page-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 1rem 0;
+}
+
+/* Page heading amélioré */
+.page-heading {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.page-heading::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1 )"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.page-heading h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 1;
+}
+
+/* Cards statistiques améliorées */
+.stats-card {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-medium);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease-out;
+    border: none;
+}
+
+.stats-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-heavy);
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--primary-gradient);
+}
+
+.stats-card.primary::before {
+    background: var(--primary-gradient);
+}
+
+.stats-card.success::before {
+    background: linear-gradient(90deg, #28a745, #20c997);
+}
+
+.stats-card .card-icon {
+    font-size: 2rem;
+    opacity: 0.8;
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover .card-icon {
+    transform: scale(1.1);
+    animation: pulse 1s infinite;
+}
+
+.stats-number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0.3rem 0;
+}
+
+.stats-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+/* Container principal amélioré */
+.main-container {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: var(--shadow-medium);
+    margin-top: 1.5rem;
+    animation: fadeInUp 1s ease-out;
+    position: relative;
+}
+
+.main-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--primary-gradient);
+    border-radius: 20px 20px 0 0;
+}
+
+/* En-tête de section */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #f1f3f4;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+/* Formulaire de recherche amélioré */
+.search-container {
+    background: #f8f9fc;
+    border-radius: 10px;
+    padding: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.search-input {
+    border: none;
+    background: white;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    flex: 1;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.search-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(21, 65, 105, 0.2);
+    transform: scale(1.02);
+}
+
+/* Conteneur responsive pour le tableau */
+.table-responsive-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 1.5rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow-light);
+}
+
+/* Tableau amélioré */
+.table-enhanced {
+    border: none;
+    width: 100%;
+    min-width: 800px;
+    margin-bottom: 0;
+}
+
+.table-enhanced thead th {
+    background: var(--primary-gradient) !important;
+    color: white !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem 0.75rem;
+    border: none;
+    position: relative;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.table-enhanced tbody tr {
+    transition: all 0.2s ease-in-out;
+}
+
+.table-enhanced tbody tr:hover {
+    background-color: #f1f3f4;
+    transform: scale(1.01);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.table-enhanced tbody td {
+    padding: 1rem 0.75rem;
+    border-bottom: 1px solid #f1f3f4;
+    vertical-align: middle;
+    font-size: 0.9rem;
+}
+
+/* Styles pour la pagination */
+.pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: #f8f9fc;
+    border-radius: 10px;
+    box-shadow: var(--shadow-light);
+}
+
+.pagination-info {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.pagination-btn {
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(21, 65, 105, 0.3);
+}
+
+.pagination-btn:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.page-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 1rem;
+}
+
+.page-input {
+    width: 60px;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.page-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.bg-pink {
+    background-color: #653f51ff !important;
+    color: white;
+}
+
+.role-badge {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 20px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.role-administrateur {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+}
+
+.role-enseignant {
+    background: linear-gradient(135deg, #ffc107, #e0a800);
+    color: #212529;
+}
+
+.role-etudiant {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.btn-nommer, .btn-destituer {
+    border: none;
+    color: white;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-nommer {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+.btn-destituer {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+}
+
+.btn-nommer:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+}
+.btn-destituer:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+}
+
+.btn-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.toast-container {
+    z-index: 9999;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container">
+        <div class="page-heading">
+            <h3><i class="fas fa-users-cog me-2"></i>Gestion des Utilisateurs</h3>
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show">
+                    <i class="fas fa-{% if message.tags == 'error' %}exclamation-triangle{% else %}check-circle{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="row">
+            <div class="mb-4 col-xl-3 col-md-6"><div class="stats-card primary"><div class="row no-gutters align-items-center"><div class="mr-2 col"><div class="stats-label text-primary">Total utilisateurs</div><div class="stats-number">{{ total_utilisateurs }}</div></div><div class="col-auto"><i class="fas fa-users card-icon text-primary"></i></div></div></div></div>
+            <div class="mb-4 col-xl-3 col-md-6"><div class="stats-card success"><div class="row no-gutters align-items-center"><div class="mr-2 col"><div class="stats-label text-success">Administrateurs</div><div class="stats-number">{{ administrateurs }}</div></div><div class="col-auto"><i class="fas fa-user-shield card-icon text-success"></i></div></div></div></div>
+            <div class="mb-4 col-xl-3 col-md-6"><div class="stats-card primary"><div class="row no-gutters align-items-center"><div class="mr-2 col"><div class="stats-label text-primary">Enseignants</div><div class="stats-number">{{ enseignants }}</div></div><div class="col-auto"><i class="fas fa-chalkboard-teacher card-icon text-primary"></i></div></div></div></div>
+            <div class="mb-4 col-xl-3 col-md-6"><div class="stats-card success"><div class="row no-gutters align-items-center"><div class="mr-2 col"><div class="stats-label text-success">Étudiants</div><div class="stats-number">{{ etudiants }}</div></div><div class="col-auto"><i class="fas fa-user-graduate card-icon text-success"></i></div></div></div></div>
+        </div>
+
+        <div class="main-container">
+            <div class="section-header">
+                <h4 class="section-title"><i class="fas fa-list me-2"></i>Liste des Utilisateurs</h4>
+            </div>
+           
+            <div class="search-container">
+                <input type="search" id="search-input" class="search-input" placeholder="Rechercher un utilisateur...">
+                <button class="btn btn-success-enhanced btn-enhanced" name="search">
+                        <i class="fas fa-search me-2"></i>Rechercher
+                    </button>
+            </div>
+            
+            <div class="table-responsive-wrapper">
+                <table class="table table-enhanced" id="utilisateurs-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nom Complet</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Rôle</th>
+                            <th scope="col">Sexe</th>
+                            <th scope="col">Dernière modification</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Les données seront insérées ici par JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Contrôles de pagination -->
+            <div class="pagination-container">
+                <div class="pagination-info">
+                    <span id="pagination-info"></span>
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="first-btn"><i class="fas fa-angle-double-left"></i> Premier</button>
+                    <button class="pagination-btn" id="prev-btn"><i class="fas fa-angle-left"></i> Précédent</button>
+                    <div class="page-selector">
+                        <span>Page</span>
+                        <input type="number" id="page-input" class="page-input" min="1">
+                        <span>sur <span id="total-pages">1</span></span>
+                    </div>
+                    <button class="pagination-btn" id="next-btn">Suivant <i class="fas fa-angle-right"></i></button>
+                    <button class="pagination-btn" id="last-btn">Dernier <i class="fas fa-angle-double-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation de destitution -->
+<div class="modal fade" id="destituerUserModal" tabindex="-1" aria-labelledby="destituerUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content modal-content-enhanced">
+            <div class="text-white modal-header modal-header-enhanced bg-danger">
+                <h1 class="modal-title fs-5" id="destituerUserModalLabel">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmer la destitution
+                </h1>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="text-center modal-body modal-body-enhanced">
+                <i class="mb-3 fas fa-user-slash fa-3x text-danger"></i>
+                <p class="fs-5">Êtes-vous sûr de vouloir destituer <strong id="destituerUserName"></strong> ?</p>
+                <p class="text-muted">
+                    Cette action révoquera les privilèges d'administrateur de l'utilisateur.
+                    Son rôle sera réinitialisé à son ancien rôle (s'il existe) ou à "Étudiant".
+                </p>
+                <p class="text-danger fw-bold">Cette action est irréversible pour le rôle actuel.</p>
+            </div>
+            <div class="modal-footer modal-footer-enhanced">
+                <button type="button" class="btn btn-secondary btn-enhanced" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger-enhanced btn-enhanced" id="confirmDestituerBtn">
+                    <i class="fas fa-arrow-down me-2"></i>Destituer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Container pour les toasts -->
+<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3"></div>
+{% endblock %}
+{% block extra_js %}
+<script>
+// --- GLOBAL VARIABLES ---
+let allUsers = [];
+let filteredUsers = [];
+let currentPage = 1;
+const itemsPerPage = 10;
+let destituerModal = null; // Variable globale pour le modal
+
+// --- DATA INITIALIZATION ---
+const userData = [
+    {% for utilisateur in utilisateurs %}
+    {
+        id: {{ utilisateur.id }},
+        isCurrentUser: {% if utilisateur.id == request.user.id %}true{% else %}false{% endif %},
+        lastName: "{{ utilisateur.last_name|escapejs }}",
+        firstName: "{{ utilisateur.first_name|escapejs }}",
+        fullName: "{{ utilisateur.get_full_name|escapejs }}",
+        email: "{{ utilisateur.email|escapejs }}",
+        role: "{{ utilisateur.role }}",
+        roleDisplay: "{{ utilisateur.get_role_display|escapejs }}",
+        sexe: "{{ utilisateur.get_sexe_display|default:'N/A'|escapejs }}",
+        sexe_value: "{{ utilisateur.sexe|default:'' }}",
+        updatedAt: "{{ utilisateur.updated_at|date:"d/m/Y H:i" }}"
+    },
+    {% endfor %}
+];
+
+// --- CORE FUNCTIONS ---
+document.addEventListener('DOMContentLoaded', function() {
+    allUsers = userData;
+    filteredUsers = [...allUsers];
+    
+    // Initialiser le modal Bootstrap
+    const modalElement = document.getElementById('destituerUserModal');
+    if (modalElement) {
+        destituerModal = new bootstrap.Modal(modalElement);
+    }
+    
+    setupEventListeners();
+    updateDisplay();
+});
+
+function setupEventListeners() {
+    document.getElementById('search-input').addEventListener('input', debounce(filterUsers, 300));
+    document.getElementById('first-btn').addEventListener('click', () => goToPage(1));
+    document.getElementById('prev-btn').addEventListener('click', previousPage);
+    document.getElementById('next-btn').addEventListener('click', nextPage);
+    document.getElementById('last-btn').addEventListener('click', goToLastPage);
+    document.getElementById('page-input').addEventListener('change', goToInputPage);
+    
+    // Événements pour fermer le modal
+    const closeButtons = document.querySelectorAll('#destituerUserModal .btn-close, #destituerUserModal .btn-secondary');
+    closeButtons.forEach(button => {
+        button.addEventListener('click', closeDestituerModal);
+    });
+    
+    // Confirmation de destitution
+    document.getElementById('confirmDestituerBtn').addEventListener('click', confirmDestitution);
+}
+
+function closeDestituerModal() {
+    if (destituerModal) {
+        destituerModal.hide();
+    }
+}
+
+function updateDisplay() {
+    const totalItems = filteredUsers.length;
+    const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+    currentPage = Math.max(1, Math.min(currentPage, totalPages));
+    
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+    const currentItems = filteredUsers.slice(startIndex, endIndex);
+    
+    updateTable(currentItems);
+    updatePaginationInfo(startIndex + 1, endIndex, totalItems);
+    updatePaginationControls(totalPages);
+}
+
+function updateTable(users) {
+    const tbody = document.getElementById('table-body');
+    tbody.innerHTML = '';
+    
+    if (users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted"><i class="fas fa-search me-2"></i>Aucun utilisateur trouvé.</td></tr>';
+        return;
+    }
+    
+    users.forEach(user => {
+        const row = document.createElement('tr');
+        row.id = `user-${user.id}`;
+        
+        let sexeBadge = '<span class="text-muted">Non spécifié</span>';
+        if (user.sexe_value) {
+            const badgeClass = user.sexe_value === 'M' ? 'bg-primary' : 'bg-pink';
+            sexeBadge = `<span class="badge ${badgeClass}">${user.sexe}</span>`;
+        }
+
+        let actionButton = '';
+        if (user.role === 'administrateur') {
+            actionButton = `<button class="btn-destituer btn-action" onclick="openDestituerModal(${user.id})" title="Destituer"><i class="fas fa-arrow-down me-1"></i>Destituer</button>`;
+        } else {
+            actionButton = `<button class="btn-nommer btn-action" onclick="changerRole(${user.id}, 'nommer')" title="Nommer Admin"><i class="fas fa-arrow-up me-1"></i>Nommer</button>`;
+        }
+        if (user.isCurrentUser) {
+            actionButton = '<span class="text-muted small">(Vous)</span>';
+        }
+
+        row.innerHTML = `
+            <td><strong>${user.lastName} ${user.firstName}</strong></td>
+            <td>${user.email}</td>
+            <td><span class="role-badge role-${user.role}" id="role-${user.id}">${user.roleDisplay}</span></td>
+            <td>${sexeBadge}</td>
+            <td>${user.updatedAt}</td>
+            <td>${actionButton}</td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// --- PAGINATION ---
+function updatePaginationInfo(start, end, total) {
+    const info = document.getElementById('pagination-info');
+    info.textContent = total > 0 ? `Affichage de ${start} à ${end} sur ${total} utilisateurs` : 'Aucun utilisateur';
+}
+
+function updatePaginationControls(totalPages) {
+    const pageInput = document.getElementById('page-input');
+    document.getElementById('total-pages').textContent = totalPages;
+    pageInput.value = currentPage;
+    pageInput.max = totalPages;
+    
+    document.getElementById('first-btn').disabled = currentPage === 1;
+    document.getElementById('prev-btn').disabled = currentPage === 1;
+    document.getElementById('next-btn').disabled = currentPage === totalPages;
+    document.getElementById('last-btn').disabled = currentPage === totalPages;
+}
+
+function goToPage(page) {
+    currentPage = page;
+    updateDisplay();
+}
+
+function previousPage() {
+    if (currentPage > 1) {
+        currentPage--;
+        updateDisplay();
+    }
+}
+
+function nextPage() {
+    const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+    if (currentPage < totalPages) {
+        currentPage++;
+        updateDisplay();
+    }
+}
+
+function goToLastPage() {
+    const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+    currentPage = totalPages;
+    updateDisplay();
+}
+
+function goToInputPage() {
+    const page = parseInt(document.getElementById('page-input').value);
+    const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+    if (page >= 1 && page <= totalPages) {
+        goToPage(page);
+    }
+}
+
+// --- FILTERING ---
+function filterUsers() {
+    const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+    filteredUsers = allUsers.filter(user => {
+        return user.fullName.toLowerCase().includes(searchTerm) ||
+               user.email.toLowerCase().includes(searchTerm) ||
+               user.roleDisplay.toLowerCase().includes(searchTerm);
+    });
+    currentPage = 1;
+    updateDisplay();
+}
+
+// --- MODAL FUNCTIONS ---
+let currentUserIdToDestituer = null;
+
+function openDestituerModal(userId) {
+    const user = allUsers.find(u => u.id === userId);
+    if (!user) return;
+
+    currentUserIdToDestituer = userId;
+    document.getElementById('destituerUserName').textContent = user.fullName;
+    
+    if (destituerModal) {
+        destituerModal.show();
+    }
+}
+
+function confirmDestitution() {
+    if (currentUserIdToDestituer) {
+        executeChangerRole(currentUserIdToDestituer, 'destituer');
+        closeDestituerModal();
+    }
+}
+
+// --- AJAX ACTION ---
+function changerRole(userId, action) {
+    const user = allUsers.find(u => u.id === userId);
+    if (!user) return;
+
+    if (action === 'nommer') {
+        if (!confirm(`Êtes-vous sûr de vouloir nommer ${user.fullName} administrateur ?`)) {
+            return;
+        }
+        executeChangerRole(userId, action);
+    }
+}
+
+function executeChangerRole(userId, action) {
+    const button = document.querySelector(`#user-${userId} .btn-action`);
+    if (!button) return;
+
+    const originalContent = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    
+    const formData = new FormData();
+    formData.append('action', action);
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    
+    fetch(`{% url 'accounts:changer_role_utilisateur' 0 %}`.replace('0', userId), {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Succès', 'Le rôle a été mis à jour.', 'success');
+            // Mettre à jour les données locales
+            const userIndex = allUsers.findIndex(u => u.id === userId);
+            if (userIndex > -1) {
+                allUsers[userIndex].role = data.role_value;
+                allUsers[userIndex].roleDisplay = data.nouveau_role;
+            }
+            // Re-filter et re-render
+            filterUsers();
+        } else {
+            throw new Error(data.error || 'Une erreur est survenue.');
+        }
+    })
+    .catch(error => {
+        showToast('Erreur', error.message, 'danger');
+        // Restaurer le bouton en cas d'erreur
+        button.disabled = false;
+        button.innerHTML = originalContent;
+    })
+    .finally(() => {
+        // Réinitialiser l'ID utilisateur après l'action
+        currentUserIdToDestituer = null;
+    });
+}
+
+// --- UTILITIES ---
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+function showToast(title, message, type) {
+    const toastContainer = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-white bg-${type} border-0`;
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body"><strong>${title}</strong><br>${message}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    toastContainer.appendChild(toast);
+    const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
+    bsToast.show();
+    toast.addEventListener('hidden.bs.toast', () => toast.remove());
+}
+</script>
+{% endblock %}
