@@ -83,9 +83,6 @@ CHANNEL_LAYERS = {
 # Configuration FAISS et embeddings
 
 
-# settings.py
-#GROQ_API_KEY = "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"
-
 # NOTE: Redundant CACHES and LOGGING blocks were here and have been removed.
 # The primary, more detailed configurations for these are defined further down in this file.
 # Jazzmin configuration
